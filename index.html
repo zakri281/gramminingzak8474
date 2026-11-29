@@ -14,7 +14,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 16px;
+      padding: 16px 16px 82px 16px;
       gap: 14px;
       overflow-x: hidden;
     }
@@ -44,6 +44,9 @@
       animation: pulse 1.2s infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .tab-page { display: none; flex-direction: column; gap: 14px; flex: 1; }
+    .tab-page.active { display: flex; }
 
     .balance-card {
       background: linear-gradient(145deg, #131b2b, #0e1420);
@@ -105,7 +108,7 @@
       padding: 12px;
       font-family: "SF Mono", Menlo, Consolas, monospace;
       font-size: 11px; line-height: 1.45;
-      overflow-y: auto; max-height: 200px;
+      overflow-y: auto; max-height: 190px;
       display: flex; flex-direction: column; gap: 2px;
     }
     .terminal-title {
@@ -116,14 +119,56 @@
     .log-hit { color: #3fb950; font-weight: 700; }
     .log-sys { color: #58a6ff; }
 
-    .controls { display: flex; gap: 8px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     .ctrl-btn {
-      flex: 1; padding: 11px 6px; border-radius: 10px;
+      flex: 1; min-width: 80px; padding: 11px 6px; border-radius: 10px;
       border: 1px solid #30363d; background: #161b22;
       color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
     .ctrl-btn.danger { background: #da3633; border-color: #f85149; }
+
+    /* Нижняя панель вкладок */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #111622;
+      border-top: 1px solid #21262d;
+      display: flex;
+      padding: 8px 12px;
+      gap: 10px;
+      z-index: 80;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #21262d;
+      background: #161b22;
+      color: #8b949e;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+
+    /* Карточки серверов */
+    .section-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .server-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .server-card.active { border-color: #3fb950; }
+    .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+    .server-desc { font-size: 12px; color: #8b949e; font-style: italic; line-height: 1.4; }
+    .server-stats { font-size: 12px; color: #58a6ff; }
 
     .modal-bg {
       display: none;
@@ -156,17 +201,11 @@
       font-size: 12px; color: #58a6ff; word-break: break-all;
     }
 
-    .user-list {
-      display: flex; flex-direction: column; gap: 8px;
-      max-height: 260px; overflow-y: auto;
-    }
+    .user-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
     .user-item {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 10px;
-      display: flex; flex-direction: column; gap: 6px;
-      font-size: 12px;
+      background: #0d1117; border: 1px solid #30363d;
+      border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
     .user-item.banned { border-color: #f85149; opacity: 0.8; }
     .user-top { display: flex; justify-content: space-between; font-weight: 700; }
@@ -199,27 +238,43 @@
     <div class="status-badge"><span class="dot" id="statusDot"></span><span id="statusText">SCANNING</span></div>
   </div>
 
-  <div class="balance-card">
-    <div class="balance-label">Добыто GRAM</div>
-    <div class="balance-value" id="balance">0.000000000 GRAM</div>
-    <div class="hashrate" id="hashrate">⚡ 25 MH/s • Cloud Pool Active</div>
+  <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+  <div class="tab-page active" id="pageMain">
+    <div class="balance-card">
+      <div class="balance-label">Добыто GRAM</div>
+      <div class="balance-value" id="balance">0.000000000 GRAM</div>
+      <div class="hashrate" id="hashrate">⚡ 25.0 MH/s • Newbie</div>
+    </div>
+
+    <div class="mine-btn-wrap">
+      <button class="mine-btn" id="mineBtn">
+        ⛏ MINE
+        <span id="clickRewardLabel">+0.000000001 GRAM</span>
+      </button>
+    </div>
+
+    <div class="terminal" id="terminal">
+      <div class="terminal-title">LIVE ADDRESS SCANNER (PoW GIVER)</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn primary" id="toggleBtn">⏸ Пауза</button>
+      <button class="ctrl-btn" id="refBtn">👥 Друзья</button>
+      <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
+    </div>
   </div>
 
-  <div class="mine-btn-wrap">
-    <button class="mine-btn" id="mineBtn">
-      ⛏ MINE
-      <span>+0.000000002 GRAM</span>
-    </button>
+  <!-- ВКЛАДКА 2: СЕРВЕРЫ -->
+  <div class="tab-page" id="pageServers">
+    <div class="section-title">🖥 Прокачка серверов</div>
+    <div class="modal-hint">Улучшай железо, чтобы добывать больше GRAM в секунду.</div>
+    <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
-  <div class="terminal" id="terminal">
-    <div class="terminal-title">LIVE ADDRESS SCANNER (PoW GIVER)</div>
-  </div>
-
-  <div class="controls">
-    <button class="ctrl-btn primary" id="toggleBtn">⏸ Пауза</button>
-    <button class="ctrl-btn" id="refBtn">👥 Друзья</button>
-    <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navMain">⛏ Главная</button>
+    <button class="nav-btn" id="navServers">🖥 Серверы</button>
   </div>
 
   <!-- Окно рефералов -->
@@ -308,21 +363,47 @@
 
   <script>
     // ==========================================
-    // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 3 СТРОЧКИ)
+    // НАСТРОЙКИ
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
     const BOT_USERNAME = "gramine9484bot"; // <-- Например: my_gram_miner_bot
     const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
+
+    // Поменяй false на true, чтобы открыть вкладку «Серверы» для всех игроков:
+    const SERVERS_TAB_OPEN = false;
+
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Белый список (защита от автокликера не действует)
+    // Белый список админа (доступ к закрытым вкладкам + отключение антикликера)
     const WHITELIST_IDS = ["6984423889", "local_test"];
 
-    // Настройки майнинга (до ~0.85 GRAM в сутки)
-    const CLICK_REWARD = 0.000000002;
-    const MIN_AUTO_REWARD = 0.000010;
-    const MAX_AUTO_REWARD = 0.000040;
+    // Список серверов
+    const SERVERS = [
+      {
+        level: 1,
+        name: "Newbie",
+        desc: "Старый ноутбук из 2012-го, который греется от открытого блокнота. Главное — не чихать рядом.",
+        price: 0,
+        hashMin: 23,
+        hashMax: 27,
+        clickReward: 0.000000001,
+        minAuto: 0.000010,
+        maxAuto: 0.000040
+      },
+      {
+        level: 2,
+        name: "Newbie 2.0",
+        desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
+        price: 2.50,
+        hashMin: 48,
+        hashMax: 56,
+        clickReward: 0.000000002,
+        minAuto: 0.000020,
+        maxAuto: 0.000080
+      }
+    ];
+
     const SCAN_SPEED_MS = 180;
 
     const tg = window.Telegram?.WebApp;
@@ -342,6 +423,7 @@
     }
 
     let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
+    let serverLevel = parseInt(localStorage.getItem("gram_server_level") || "1");
     let pendingEarned = 0;
     let refCount = 0;
     let isMining = true;
@@ -356,6 +438,17 @@
     const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
     const hashrateEl = document.getElementById("hashrate");
+    const clickRewardLabel = document.getElementById("clickRewardLabel");
+
+    function getCurrentServer() {
+      return SERVERS.find(s => s.level === serverLevel) || SERVERS[0];
+    }
+
+    function updateServerUI() {
+      const srv = getCurrentServer();
+      clickRewardLabel.textContent = `+${srv.clickReward.toFixed(9)} GRAM`;
+      localStorage.setItem("gram_server_level", String(serverLevel));
+    }
 
     function showNotice(text) {
       if (tg?.showAlert) tg.showAlert(text);
@@ -377,7 +470,8 @@
     }
 
     function randomReward() {
-      return MIN_AUTO_REWARD + Math.random() * (MAX_AUTO_REWARD - MIN_AUTO_REWARD);
+      const srv = getCurrentServer();
+      return srv.minAuto + Math.random() * (srv.maxAuto - srv.minAuto);
     }
 
     function generateFakeAddress() {
@@ -431,6 +525,10 @@
           }
           balance = (parseFloat(data.balance) || 0) + pendingEarned;
           refCount = parseInt(data.refCount) || 0;
+          if (data.serverLevel) {
+            serverLevel = parseInt(data.serverLevel);
+            updateServerUI();
+          }
           updateBalanceUI();
         } else {
           pendingEarned += toSend;
@@ -449,7 +547,115 @@
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
-    // === ЗАЩИТА ОТ АВТОКЛИКЕРА (АВТОБАН С 1-ГО РАЗА) ===
+    // === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ВНИЗУ ===
+    const pageMain = document.getElementById("pageMain");
+    const pageServers = document.getElementById("pageServers");
+    const navMain = document.getElementById("navMain");
+    const navServers = document.getElementById("navServers");
+
+    navMain.addEventListener("click", () => {
+      pageMain.classList.add("active");
+      pageServers.classList.remove("active");
+      navMain.classList.add("active");
+      navServers.classList.remove("active");
+    });
+
+    navServers.addEventListener("click", () => {
+      const isAdmin = WHITELIST_IDS.includes(tgUser.id);
+      if (!SERVERS_TAB_OPEN && !isAdmin) {
+        return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
+      }
+      renderServers();
+      pageMain.classList.remove("active");
+      pageServers.classList.add("active");
+      navMain.classList.remove("active");
+      navServers.classList.add("active");
+    });
+
+    // === ПРОКАЧКА СЕРВЕРА ===
+    function renderServers() {
+      const list = document.getElementById("serverList");
+      list.innerHTML = "";
+      SERVERS.forEach(s => {
+        const isOwned = serverLevel >= s.level;
+        const isCurrent = serverLevel === s.level;
+        const card = document.createElement("div");
+        card.className = "server-card" + (isCurrent ? " active" : "");
+
+        let btnHtml = "";
+        if (isCurrent) {
+          btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
+        } else if (isOwned) {
+          btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
+        } else {
+          btnHtml = `<button class="ctrl-btn primary" data-buy="${s.level}">Купить за ${s.price.toFixed(2)} GRAM</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="server-head">
+            <span>🖥 ${s.name}</span>
+            <span style="color:#3fb950;">${s.hashMin}–${s.hashMax} MH/s</span>
+          </div>
+          <div class="server-desc">${s.desc}</div>
+          <div class="server-stats">Клик: +${s.clickReward.toFixed(9)} GRAM • Автоподбор: x${s.level}</div>
+          ${btnHtml}
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll("[data-buy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.buy);
+          const srv = SERVERS.find(x => x.level === targetLvl);
+          if (!srv) return;
+          if (balance < srv.price) {
+            return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
+          }
+
+          btn.disabled = true;
+          btn.textContent = "Покупка...";
+
+          if (!SCRIPT_URL.startsWith("http")) {
+            balance -= srv.price;
+            serverLevel = targetLvl;
+            updateBalanceUI();
+            updateServerUI();
+            renderServers();
+            return showNotice(`Сервер ${srv.name} активирован!`);
+          }
+
+          const toSend = pendingEarned;
+          pendingEarned = 0;
+          try {
+            const res = await apiCall({
+              action: "buy_server",
+              userId: tgUser.id,
+              level: targetLvl,
+              earned: toSend
+            });
+            if (res.ok) {
+              balance = (parseFloat(res.balance) || 0) + pendingEarned;
+              serverLevel = parseInt(res.serverLevel);
+              updateBalanceUI();
+              updateServerUI();
+              renderServers();
+              addLog(`[SYS] Активирован сервер: ${srv.name}!`, "log-sys");
+              showNotice(`Поздравляем! Сервер ${srv.name} запущен.`);
+            } else {
+              pendingEarned += toSend;
+              showNotice("Ошибка: " + (res.error || "не удалось купить"));
+              renderServers();
+            }
+          } catch (e) {
+            pendingEarned += toSend;
+            showNotice("Ошибка сети. Попробуйте позже.");
+            renderServers();
+          }
+        });
+      });
+    }
+
+    // === ЗАЩИТА ОТ АВТОКЛИКЕРА (>21 клик/сек = автобан) ===
     let clickTimes = [];
     let lastClickPos = { x: -1, y: -1, sameCount: 0 };
 
@@ -457,22 +663,17 @@
       const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
 
       if (!isWhitelisted) {
-        // 1. Программный клик (скрипт)
         if (!e.isTrusted) {
           triggerAutoBan("обнаружен скрипт автокликера.");
           return;
         }
-
-        // 2. Слишком высокая скорость (>12 кликов в секунду)
         const now = Date.now();
         clickTimes.push(now);
         clickTimes = clickTimes.filter(t => now - t < 1000);
-        if (clickTimes.length > 22) {
+        if (clickTimes.length > 21) {
           triggerAutoBan("превышена допустимая скорость кликов (автокликер).");
           return;
         }
-
-        // 3. 15 кликов подряд ровно в один и тот же пиксель
         if (e.clientX === lastClickPos.x && e.clientY === lastClickPos.y) {
           lastClickPos.sameCount++;
           if (lastClickPos.sameCount >= 15) {
@@ -484,14 +685,15 @@
         }
       }
 
-      balance += CLICK_REWARD;
-      pendingEarned += CLICK_REWARD;
+      const srv = getCurrentServer();
+      balance += srv.clickReward;
+      pendingEarned += srv.clickReward;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
-      floatEl.textContent = `+${CLICK_REWARD.toFixed(9)} GRAM`;
+      floatEl.textContent = `+${srv.clickReward.toFixed(9)} GRAM`;
 
       const rect = mineBtn.getBoundingClientRect();
       const x = e.clientX || (rect.left + rect.width / 2);
@@ -670,7 +872,7 @@
           item.className = "user-item" + (u.banned ? " banned" : "");
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0}</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🖥Lv.${u.serverLevel || 1}</span>
               <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
             </div>
             <div class="user-actions">
@@ -718,19 +920,21 @@
 
     // Старт
     updateBalanceUI();
+    updateServerUI();
     syncWithServer();
     setInterval(syncWithServer, 15000);
 
-    addLog("[SYS] Подключение к серверу для майнинга...", "log-sys");
+    addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
     addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
 
     setInterval(() => {
       if (!isMining) return;
       scanCount++;
+      const srv = getCurrentServer();
       const addr = generateFakeAddress();
       const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
-      const fakeHash = (23 + Math.random() * 4).toFixed(1);
-      hashrateEl.textContent = `⚡ ${fakeHash} MH/s • Cloud Pool Active`;
+      const fakeHash = (srv.hashMin + Math.random() * (srv.hashMax - srv.hashMin)).toFixed(1);
+      hashrateEl.textContent = `⚡ ${fakeHash} MH/s • ${srv.name}`;
 
       if (scanCount >= targetHit) {
         const reward = randomReward();
