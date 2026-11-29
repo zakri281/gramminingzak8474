@@ -16,6 +16,7 @@
       flex-direction: column;
       padding: 16px;
       gap: 14px;
+      overflow-x: hidden;
     }
     .header {
       display: flex;
@@ -79,6 +80,24 @@
     .mine-btn:active { transform: scale(0.94); }
     .mine-btn span { font-size: 10px; font-weight: 500; color: #a5d6ff; }
 
+    /* Всплывающий текст при клике */
+    .float-text {
+      position: fixed;
+      pointer-events: none;
+      color: #58a6ff;
+      font-weight: 800;
+      font-size: 14px;
+      text-shadow: 0 0 10px rgba(88, 166, 255, 0.8);
+      z-index: 500;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.8s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -120px) scale(1.1); }
+    }
+
     .terminal {
       flex: 1;
       background: #06090f;
@@ -100,9 +119,9 @@
 
     .controls { display: flex; gap: 10px; }
     .ctrl-btn {
-      flex: 1; padding: 12px; border-radius: 10px;
+      flex: 1; padding: 11px; border-radius: 10px;
       border: 1px solid #30363d; background: #161b22;
-      color: #e6edf3; font-size: 14px; font-weight: 600; cursor: pointer;
+      color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
     .ctrl-btn.danger { background: #da3633; border-color: #f85149; }
@@ -110,18 +129,20 @@
     .modal-bg {
       display: none;
       position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
+      padding: 14px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 360px;
+      width: 100%; max-width: 380px;
+      max-height: 85vh;
+      overflow-y: auto;
       background: #161b22;
       border: 1px solid #30363d;
       border-radius: 16px;
-      padding: 18px;
-      display: flex; flex-direction: column; gap: 12px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .modal h3 { font-size: 16px; color: #fff; }
     .modal input {
@@ -130,9 +151,47 @@
       background: #0d1117; color: #fff; font-size: 14px;
     }
     .modal-hint { font-size: 12px; color: #8b949e; }
+
+    /* Список пользователей в админке */
+    .user-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 260px; overflow-y: auto;
+    }
+    .user-item {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px;
+    }
+    .user-item.banned { border-color: #f85149; opacity: 0.8; }
+    .user-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .user-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      flex: 1; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid #30363d; background: #21262d;
+      color: #e6edf3; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn.ban { background: #da3633; border-color: #f85149; }
+    .mini-btn.unban { background: #238636; border-color: #2ea043; }
+
+    /* Экран бана */
+    #banScreen {
+      display: none; position: fixed; inset: 0;
+      background: #0b0f17; z-index: 999;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; gap: 12px;
+    }
+    #banScreen.open { display: flex; }
   </style>
 </head>
 <body>
+  <div id="banScreen">
+    <h2 style="color:#f85149;">🚫 Доступ ограничен</h2>
+    <p style="color:#8b949e; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+  </div>
+
   <div class="header">
     <div id="userTag">NODE: TON-PoW #04</div>
     <div class="status-badge"><span class="dot" id="statusDot"></span><span id="statusText">SCANNING</span></div>
@@ -190,12 +249,40 @@
   <div class="modal-bg" id="adminModal">
     <div class="modal">
       <h3>🛠 Админ-панель</h3>
-      <div class="modal-hint">Изменить свой баланс (GRAM):</div>
-      <input type="number" id="adminBalanceInput" step="0.1" placeholder="Например: 15.5" />
-      <button class="ctrl-btn primary" id="adminSetBalance">Установить баланс</button>
-      <button class="ctrl-btn" id="adminAdd10">+10 GRAM (для теста вывода)</button>
-      <button class="ctrl-btn danger" id="adminReset">Обнулить баланс</button>
+      <div class="controls">
+        <button class="ctrl-btn primary" id="tabSelf">Мой баланс</button>
+        <button class="ctrl-btn" id="tabUsers">👥 Игроки</button>
+      </div>
+
+      <!-- Вкладка: Мой баланс -->
+      <div id="adminSelfSection" style="display:flex; flex-direction:column; gap:8px;">
+        <input type="number" id="adminBalanceInput" step="0.1" placeholder="Новый баланс (например: 15.5)" />
+        <button class="ctrl-btn primary" id="adminSetBalance">Установить баланс</button>
+        <button class="ctrl-btn" id="adminAdd10">+10 GRAM (для теста)</button>
+        <button class="ctrl-btn danger" id="adminReset">Обнулить баланс</button>
+      </div>
+
+      <!-- Вкладка: Другие игроки -->
+      <div id="adminUsersSection" style="display:none; flex-direction:column; gap:8px;">
+        <button class="ctrl-btn" id="refreshUsersBtn">🔄 Обновить список</button>
+        <div class="user-list" id="userList">
+          <div class="modal-hint">Нажмите «Обновить список»...</div>
+        </div>
+      </div>
+
       <button class="ctrl-btn" id="closeAdmin">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Окно редактирования баланса игрока -->
+  <div class="modal-bg" id="editUserModal">
+    <div class="modal">
+      <h3 id="editUserTitle">Изменить баланс</h3>
+      <input type="number" id="editUserBalanceInput" step="0.01" placeholder="Новый баланс GRAM" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closeEditUser">Отмена</button>
+        <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
+      </div>
     </div>
   </div>
 
@@ -204,8 +291,8 @@
     // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 2 СТРОЧКИ)
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
-    const ADMIN_PASSWORD = "23546"; // <-- СЮДА впиши свой пароль для админки
-    const MIN_WITHDRAW = 10; // Минимальная сумма вывода
+    const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с паролем в Apps Script)
+    const MIN_WITHDRAW = 5;
 
     // Настройки майнинга (до ~0.85 GRAM в сутки)
     const CLICK_REWARD = 0.000000001;
@@ -226,11 +313,11 @@
       }
     }
 
-    let balance = 0;
+    let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
     let isMining = true;
     let scanCount = 0;
     let targetHit = randomTarget();
-    let needsCloudSync = false;
+    let editingUserId = null;
 
     const balanceEl = document.getElementById("balance");
     const terminalEl = document.getElementById("terminal");
@@ -243,6 +330,15 @@
     function showNotice(text) {
       if (tg?.showAlert) tg.showAlert(text);
       else alert(text);
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
     }
 
     function randomTarget() {
@@ -265,28 +361,31 @@
     function updateBalanceUI() {
       balanceEl.textContent = balance.toFixed(9) + " GRAM";
       localStorage.setItem("gram_balance", balance.toFixed(9));
-      needsCloudSync = true;
     }
 
-    function loadBalance() {
-      const localVal = parseFloat(localStorage.getItem("gram_balance") || "0");
-      if (tg?.CloudStorage) {
-        tg.CloudStorage.getItem("gram_balance", (err, val) => {
-          balance = (!err && val) ? Math.max(parseFloat(val) || 0, localVal) : localVal;
-          balanceEl.textContent = balance.toFixed(9) + " GRAM";
+    // Синхронизация с Google Таблицей (проверка бана и правок от админа)
+    async function syncWithServer() {
+      if (!SCRIPT_URL.startsWith("http")) return;
+      try {
+        const data = await apiCall({
+          action: "sync",
+          userId: tgUser.id,
+          username: tgUser.username,
+          balance: balance
         });
-      } else {
-        balance = localVal;
-        balanceEl.textContent = balance.toFixed(9) + " GRAM";
-      }
+        if (data.ok) {
+          if (data.banned) {
+            isMining = false;
+            document.getElementById("banScreen").classList.add("open");
+            return;
+          }
+          if (data.forceBalance || data.balance > balance) {
+            balance = parseFloat(data.balance) || 0;
+            updateBalanceUI();
+          }
+        }
+      } catch (e) {}
     }
-
-    setInterval(() => {
-      if (needsCloudSync && tg?.CloudStorage) {
-        tg.CloudStorage.setItem("gram_balance", balance.toFixed(9));
-        needsCloudSync = false;
-      }
-    }, 2000);
 
     function addLog(text, className) {
       const line = document.createElement("div");
@@ -297,10 +396,25 @@
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
-    mineBtn.addEventListener("click", () => {
+    // Клик по кнопке MINE + всплывающая анимация
+    mineBtn.addEventListener("click", (e) => {
       balance += CLICK_REWARD;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+
+      const floatEl = document.createElement("div");
+      floatEl.className = "float-text";
+      floatEl.textContent = `+${CLICK_REWARD.toFixed(9)} GRAM`;
+
+      const rect = mineBtn.getBoundingClientRect();
+      const x = e.clientX || (rect.left + rect.width / 2);
+      const y = e.clientY || (rect.top + rect.height / 2);
+
+      floatEl.style.left = x + "px";
+      floatEl.style.top = y + "px";
+      document.body.appendChild(floatEl);
+
+      setTimeout(() => floatEl.remove(), 800);
     });
 
     toggleBtn.addEventListener("click", () => {
@@ -319,9 +433,7 @@
         `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
       withdrawModal.classList.add("open");
     });
-    document.getElementById("closeWithdraw").addEventListener("click", () => {
-      withdrawModal.classList.remove("open");
-    });
+    document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
 
     document.getElementById("sendWithdraw").addEventListener("click", async () => {
       const wallet = document.getElementById("walletInput").value.trim();
@@ -332,28 +444,25 @@
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
 
       try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({
-            userId: tgUser.id,
-            username: tgUser.username,
-            wallet: wallet,
-            amount: amount.toFixed(6)
-          })
+        await apiCall({
+          action: "withdraw",
+          userId: tgUser.id,
+          username: tgUser.username,
+          wallet: wallet,
+          amount: amount.toFixed(6)
         });
         balance -= amount;
         updateBalanceUI();
+        await syncWithServer();
         withdrawModal.classList.remove("open");
-        showNotice(`Заявка на ${amount} GRAM отправлена! Ожидайте выплату.`);
+        showNotice(`Заявка на ${amount} GRAM отправлена!`);
       } catch (e) {
         showNotice("Ошибка отправки. Проверьте интернет.");
       }
     });
 
-    // === СЕКРЕТНАЯ АДМИН-ПАНЕЛЬ (5 нажатий на "NODE: ..." вверху слева) ===
-    let adminTaps = 0;
-    let tapTimer = null;
+    // === АДМИН-ПАНЕЛЬ ===
+    let adminTaps = 0, tapTimer = null;
     const adminModal = document.getElementById("adminModal");
     const passwordModal = document.getElementById("passwordModal");
     const adminPassInput = document.getElementById("adminPassInput");
@@ -362,7 +471,6 @@
       adminTaps++;
       clearTimeout(tapTimer);
       tapTimer = setTimeout(() => { adminTaps = 0; }, 1500);
-
       if (adminTaps >= 5) {
         adminTaps = 0;
         adminPassInput.value = "";
@@ -371,10 +479,7 @@
       }
     });
 
-    document.getElementById("closePass").addEventListener("click", () => {
-      passwordModal.classList.remove("open");
-    });
-
+    document.getElementById("closePass").addEventListener("click", () => passwordModal.classList.remove("open"));
     document.getElementById("submitPass").addEventListener("click", () => {
       if (adminPassInput.value === ADMIN_PASSWORD) {
         passwordModal.classList.remove("open");
@@ -384,30 +489,102 @@
       }
     });
 
+    // Переключение вкладок админки
+    const tabSelf = document.getElementById("tabSelf");
+    const tabUsers = document.getElementById("tabUsers");
+    const selfSec = document.getElementById("adminSelfSection");
+    const usersSec = document.getElementById("adminUsersSection");
+
+    tabSelf.addEventListener("click", () => {
+      tabSelf.classList.add("primary"); tabUsers.classList.remove("primary");
+      selfSec.style.display = "flex"; usersSec.style.display = "none";
+    });
+    tabUsers.addEventListener("click", () => {
+      tabUsers.classList.add("primary"); tabSelf.classList.remove("primary");
+      selfSec.style.display = "none"; usersSec.style.display = "flex";
+      loadUsersList();
+    });
+
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
     document.getElementById("adminSetBalance").addEventListener("click", () => {
       const val = parseFloat(document.getElementById("adminBalanceInput").value);
-      if (!isNaN(val) && val >= 0) {
-        balance = val;
-        updateBalanceUI();
-        showNotice("Баланс обновлен!");
-      }
+      if (!isNaN(val) && val >= 0) { balance = val; updateBalanceUI(); syncWithServer(); showNotice("Баланс обновлен!"); }
     });
     document.getElementById("adminAdd10").addEventListener("click", () => {
-      balance += 10;
-      updateBalanceUI();
-      showNotice("+10 GRAM начислено!");
+      balance += 10; updateBalanceUI(); syncWithServer(); showNotice("+10 GRAM начислено!");
     });
     document.getElementById("adminReset").addEventListener("click", () => {
-      balance = 0;
-      updateBalanceUI();
-      showNotice("Баланс обнулен.");
+      balance = 0; updateBalanceUI(); syncWithServer(); showNotice("Баланс обнулен.");
+    });
+
+    // Загрузка списка игроков
+    async function loadUsersList() {
+      const listEl = document.getElementById("userList");
+      listEl.innerHTML = '<div class="modal-hint">Загрузка игроков...</div>';
+      try {
+        const data = await apiCall({ action: "admin_list", password: ADMIN_PASSWORD });
+        if (!data.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${data.error}</div>`; return; }
+        if (!data.users.length) { listEl.innerHTML = '<div class="modal-hint">Пока нет игроков.</div>'; return; }
+
+        listEl.innerHTML = "";
+        data.users.forEach(u => {
+          const item = document.createElement("div");
+          item.className = "user-item" + (u.banned ? " banned" : "");
+          item.innerHTML = `
+            <div class="user-top">
+              <span>${u.username} (${u.userId})</span>
+              <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
+            </div>
+            <div class="user-actions">
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}">✏️ Баланс</button>
+              <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
+                ${u.banned ? '✅ Разбан' : '🚫 Бан'}
+              </button>
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+
+        listEl.querySelectorAll("[data-edit]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            editingUserId = btn.dataset.edit;
+            document.getElementById("editUserTitle").textContent = `Баланс: ${btn.dataset.name}`;
+            document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
+            document.getElementById("editUserModal").classList.add("open");
+          });
+        });
+
+        listEl.querySelectorAll("[data-ban]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetId = btn.dataset.ban;
+            const newBanned = btn.dataset.state !== "true";
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId, banned: newBanned });
+            loadUsersList();
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки. Проверьте SCRIPT_URL.</div>';
+      }
+    }
+
+    document.getElementById("refreshUsersBtn").addEventListener("click", loadUsersList);
+    document.getElementById("closeEditUser").addEventListener("click", () => document.getElementById("editUserModal").classList.remove("open"));
+    document.getElementById("saveEditUser").addEventListener("click", async () => {
+      const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
+      if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректное число.");
+      await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: editingUserId, newBalance: newBal });
+      document.getElementById("editUserModal").classList.remove("open");
+      showNotice("Баланс игрока обновлен!");
+      loadUsersList();
     });
 
     // Старт
-    loadBalance();
+    updateBalanceUI();
+    syncWithServer();
+    setInterval(syncWithServer, 15000);
+
     addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
-    addLog("[SYS] Облачная синхронизация аккаунта... OK", "log-sys");
+    addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
 
     setInterval(() => {
       if (!isMining) return;
