@@ -189,7 +189,7 @@
       display: flex; flex-direction: column; gap: 10px;
     }
     .modal h3 { font-size: 16px; color: #fff; }
-    .modal input {
+    .modal input, .modal select {
       width: 100%; padding: 10px 12px;
       border-radius: 8px; border: 1px solid #30363d;
       background: #0d1117; color: #fff; font-size: 14px;
@@ -349,11 +349,19 @@
     </div>
   </div>
 
-  <!-- Окно редактирования баланса игрока -->
+  <!-- Окно редактирования игрока -->
   <div class="modal-bg" id="editUserModal">
     <div class="modal">
-      <h3 id="editUserTitle">Изменить баланс</h3>
+      <h3 id="editUserTitle">Редактировать игрока</h3>
+      <div class="modal-hint">Баланс (GRAM):</div>
       <input type="number" id="editUserBalanceInput" step="0.01" placeholder="Новый баланс GRAM" />
+      <div class="modal-hint">Уровень сервера:</div>
+      <select id="editUserServerInput">
+        <option value="1">Lv.1 — Newbie</option>
+        <option value="2">Lv.2 — Newbie 2.0</option>
+        <option value="3">Lv.3 — Балконная ферма</option>
+        <option value="4">Lv.4 — Квантовый тостер</option>
+      </select>
       <div class="controls">
         <button class="ctrl-btn" id="closeEditUser">Отмена</button>
         <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
@@ -376,7 +384,7 @@
     const REF_BONUS = 0.1;
 
     // Белый список админа (доступ к закрытым вкладкам + отключение антикликера)
-    const WHITELIST_IDS = ["6984423889", "local_test"];
+    const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
 
     // Список серверов
     const SERVERS = [
@@ -422,7 +430,7 @@
         comingSoon: true,
         hashMin: 280,
         hashMax: 320,
-        clickReward: 0.000030,
+        clickReward: 0.00004,
         minAuto: 0.000080,
         maxAuto: 0.000320
       }
@@ -902,7 +910,7 @@
               <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
             </div>
             <div class="user-actions">
-              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}">✏️ Баланс</button>
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}">✏️ Изменить</button>
               <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
                 ${u.banned ? '✅ Разбан' : '🚫 Бан'}
               </button>
@@ -914,8 +922,9 @@
         listEl.querySelectorAll("[data-edit]").forEach(btn => {
           btn.addEventListener("click", () => {
             editingUserId = btn.dataset.edit;
-            document.getElementById("editUserTitle").textContent = `Баланс: ${btn.dataset.name}`;
+            document.getElementById("editUserTitle").textContent = `Игрок: ${btn.dataset.name}`;
             document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
+            document.getElementById("editUserServerInput").value = btn.dataset.srv;
             document.getElementById("editUserModal").classList.add("open");
           });
         });
@@ -937,10 +946,27 @@
     document.getElementById("closeEditUser").addEventListener("click", () => document.getElementById("editUserModal").classList.remove("open"));
     document.getElementById("saveEditUser").addEventListener("click", async () => {
       const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
-      if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректное число.");
-      await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: editingUserId, newBalance: newBal });
+      const newSrv = parseInt(document.getElementById("editUserServerInput").value);
+      if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
+
+      await apiCall({
+        action: "admin_update",
+        password: ADMIN_PASSWORD,
+        targetId: editingUserId,
+        newBalance: newBal,
+        serverLevel: newSrv
+      });
+
+      if (editingUserId === tgUser.id) {
+        balance = newBal;
+        pendingEarned = 0;
+        serverLevel = newSrv;
+        updateBalanceUI();
+        updateServerUI();
+      }
+
       document.getElementById("editUserModal").classList.remove("open");
-      showNotice("Баланс игрока обновлен!");
+      showNotice("Данные игрока обновлены!");
       loadUsersList();
     });
 
