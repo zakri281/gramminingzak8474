@@ -191,7 +191,7 @@
 <body>
   <div id="banScreen">
     <h2 style="color:#f85149;">🚫 Доступ ограничен</h2>
-    <p style="color:#8b949e; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+    <p id="banReason" style="color:#8b949e; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
   </div>
 
   <div class="header">
@@ -316,6 +316,9 @@
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
+    // Белый список (защита от автокликера не действует)
+    const WHITELIST_IDS = ["6984423889"];
+
     // Настройки майнинга (до ~0.85 GRAM в сутки)
     const CLICK_REWARD = 0.000000001;
     const MIN_AUTO_REWARD = 0.000002;
@@ -390,6 +393,24 @@
       localStorage.setItem("gram_balance", balance.toFixed(9));
     }
 
+    async function triggerAutoBan(reason) {
+      isMining = false;
+      document.getElementById("banReason").textContent =
+        "Аккаунт заблокирован автоматически: " + reason;
+      document.getElementById("banScreen").classList.add("open");
+
+      if (SCRIPT_URL.startsWith("http")) {
+        try {
+          await apiCall({
+            action: "admin_update",
+            password: ADMIN_PASSWORD,
+            targetId: tgUser.id,
+            banned: true
+          });
+        } catch (e) {}
+      }
+    }
+
     async function syncWithServer() {
       if (!SCRIPT_URL.startsWith("http")) return;
       const toSend = pendingEarned;
@@ -428,7 +449,41 @@
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
+    // === ЗАЩИТА ОТ АВТОКЛИКЕРА (АВТОБАН С 1-ГО РАЗА) ===
+    let clickTimes = [];
+    let lastClickPos = { x: -1, y: -1, sameCount: 0 };
+
     mineBtn.addEventListener("click", (e) => {
+      const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
+
+      if (!isWhitelisted) {
+        // 1. Программный клик (скрипт)
+        if (!e.isTrusted) {
+          triggerAutoBan("обнаружен скрипт автокликера.");
+          return;
+        }
+
+        // 2. Слишком высокая скорость (>12 кликов в секунду)
+        const now = Date.now();
+        clickTimes.push(now);
+        clickTimes = clickTimes.filter(t => now - t < 1000);
+        if (clickTimes.length > 12) {
+          triggerAutoBan("превышена допустимая скорость кликов (автокликер).");
+          return;
+        }
+
+        // 3. 15 кликов подряд ровно в один и тот же пиксель
+        if (e.clientX === lastClickPos.x && e.clientY === lastClickPos.y) {
+          lastClickPos.sameCount++;
+          if (lastClickPos.sameCount >= 15) {
+            triggerAutoBan("клики в одну и ту же точку (автокликер).");
+            return;
+          }
+        } else {
+          lastClickPos = { x: e.clientX, y: e.clientY, sameCount: 1 };
+        }
+      }
+
       balance += CLICK_REWARD;
       pendingEarned += CLICK_REWARD;
       updateBalanceUI();
@@ -615,7 +670,7 @@
           item.className = "user-item" + (u.banned ? " banned" : "");
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId}) • 👥${u.refCount}</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0}</span>
               <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
             </div>
             <div class="user-actions">
