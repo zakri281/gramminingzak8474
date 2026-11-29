@@ -383,8 +383,8 @@
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Белый список админа (доступ к закрытым вкладкам + отключение антикликера)
-    const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
+    // Белый список админа (доступ к закрытым вкладкам, тестовым серверам и отключение антикликера)
+    const WHITELIST_IDS = ["6984423889", "local_test"];
 
     // Список серверов
     const SERVERS = [
@@ -430,7 +430,7 @@
         comingSoon: true,
         hashMin: 280,
         hashMax: 320,
-        clickReward: 0.00004,
+        clickReward: 0.00005,
         minAuto: 0.000080,
         maxAuto: 0.000320
       }
@@ -608,6 +608,8 @@
     function renderServers() {
       const list = document.getElementById("serverList");
       list.innerHTML = "";
+      const isAdmin = WHITELIST_IDS.includes(tgUser.id);
+
       SERVERS.forEach(s => {
         const isOwned = serverLevel >= s.level;
         const isCurrent = serverLevel === s.level;
@@ -615,10 +617,12 @@
         card.className = "server-card" + (isCurrent ? " active" : "");
 
         let btnHtml = "";
-        if (s.comingSoon) {
-          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.6; cursor:not-allowed;">⏳ СКОРО</button>`;
-        } else if (isCurrent) {
+        if (isCurrent) {
           btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
+        } else if (s.comingSoon && !isAdmin) {
+          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.6; cursor:not-allowed;">⏳ СКОРО</button>`;
+        } else if (s.comingSoon && isAdmin) {
+          btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
         } else if (isOwned) {
           btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
         } else {
@@ -685,6 +689,25 @@
             showNotice("Ошибка сети. Попробуйте позже.");
             renderServers();
           }
+        });
+      });
+
+      list.querySelectorAll("[data-admin-srv]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const targetLvl = parseInt(btn.dataset.adminSrv);
+          serverLevel = targetLvl;
+          updateServerUI();
+          renderServers();
+          if (SCRIPT_URL.startsWith("http")) {
+            await apiCall({
+              action: "admin_update",
+              password: ADMIN_PASSWORD,
+              targetId: tgUser.id,
+              serverLevel: targetLvl
+            });
+          }
+          addLog(`[SYS] Админ-режим: активирован сервер Lv.${targetLvl}`, "log-sys");
+          showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
         });
       });
     }
