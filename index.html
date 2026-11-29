@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRAM Cloud Miner</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f17;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #8b949e;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #3fb950;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #3fb950;
+      box-shadow: 0 0 8px #3fb950;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .balance-card {
+      background: linear-gradient(145deg, #131b2b, #0e1420);
+      border: 1px solid #1f2d47;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .balance-label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
+    .balance-value {
+      font-size: 32px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: #58a6ff;
+      font-variant-numeric: tabular-nums;
+    }
+    .hashrate { font-size: 12px; color: #3fb950; margin-top: 6px; }
+
+    .mine-btn-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+    .mine-btn {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid #2f81f7;
+      background: radial-gradient(circle at 30% 30%, #1f6feb, #0d2149);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(47, 129, 247, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+    }
+    .mine-btn:active {
+      transform: scale(0.94);
+      box-shadow: 0 0 14px rgba(47, 129, 247, 0.6);
+    }
+    .mine-btn span { font-size: 12px; font-weight: 500; color: #a5d6ff; }
+
+    .terminal {
+      flex: 1;
+      background: #06090f;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-y: auto;
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .terminal-title {
+      font-size: 11px;
+      color: #6e7681;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #161b22;
+      padding-bottom: 4px;
+    }
+    .log-scan { color: #8b949e; }
+    .log-hit { color: #3fb950; font-weight: 700; }
+    .log-sys { color: #58a6ff; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #e6edf3;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>NODE: TON-PoW #04</div>
+    <div class="status-badge"><span class="dot" id="statusDot"></span><span id="statusText">SCANNING</span></div>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">Добыто GRAM</div>
+    <div class="balance-value" id="balance">0.00000</div>
+    <div class="hashrate" id="hashrate">⚡ 42.8 MH/s • Cloud Pool Active</div>
+  </div>
+
+  <div class="mine-btn-wrap">
+    <button class="mine-btn" id="mineBtn">
+      ⛏ MINE
+      <span>+0.00003 GRAM</span>
+    </button>
+  </div>
+
+  <div class="terminal" id="terminal">
+    <div class="terminal-title">LIVE ADDRESS SCANNER (PoW GIVER)</div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn primary" id="toggleBtn">⏸ Пауза</button>
+    <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const CLICK_REWARD = 0.00003;
+    const AUTO_REWARD = 0.00001;
+
+    let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
+    let isMining = true;
+    let scanCount = 0;
+    let targetHit = randomTarget();
+
+    const balanceEl = document.getElementById("balance");
+    const terminalEl = document.getElementById("terminal");
+    const mineBtn = document.getElementById("mineBtn");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const statusText = document.getElementById("statusText");
+    const statusDot = document.getElementById("statusDot");
+    const hashrateEl = document.getElementById("hashrate");
+
+    function randomTarget() {
+      return [7, 8, 9][Math.floor(Math.random() * 3)];
+    }
+
+    function generateFakeAddress() {
+      const prefix = Math.random() > 0.5 ? "UQ" : "EQ";
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      let body = "";
+      for (let i = 0; i < 46; i++) {
+        body += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return prefix + body;
+    }
+
+    function updateBalanceUI() {
+      balanceEl.textContent = balance.toFixed(5) + " GRAM";
+      localStorage.setItem("gram_balance", balance.toFixed(5));
+    }
+
+    function addLog(text, className) {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      terminalEl.appendChild(line);
+
+      // Храним максимум 25 строк, чтобы не тормозило
+      while (terminalEl.children.length > 26) {
+        terminalEl.removeChild(terminalEl.children[1]);
+      }
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    }
+
+    // Ручной клик (+0.00003 GRAM)
+    mineBtn.addEventListener("click", () => {
+      balance += CLICK_REWARD;
+      updateBalanceUI();
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    });
+
+    // Пауза / Запуск фонового сканера
+    toggleBtn.addEventListener("click", () => {
+      isMining = !isMining;
+      toggleBtn.textContent = isMining ? "⏸ Пауза" : "▶ Запустить";
+      toggleBtn.classList.toggle("primary", isMining);
+      statusText.textContent = isMining ? "SCANNING" : "PAUSED";
+      statusDot.style.background = isMining ? "#3fb950" : "#f85149";
+      addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
+    });
+
+    // Кнопка вывода
+    document.getElementById("withdrawBtn").addEventListener("click", () => {
+      const msg = balance < 10
+        ? `Минимальный вывод: 10.00000 GRAM.\nВаш баланс: ${balance.toFixed(5)} GRAM`
+        : "Заявка на вывод принята в обработку.";
+      if (tg?.showAlert) tg.showAlert(msg);
+      else alert(msg);
+    });
+
+    // Фоновый перебор адресов (каждые 600 мс)
+    addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
+    addLog("[SYS] Синхронизация блоков... OK", "log-sys");
+    updateBalanceUI();
+
+    setInterval(() => {
+      if (!isMining) return;
+
+      scanCount++;
+      const addr = generateFakeAddress();
+      const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
+      const fakeHash = (40 + Math.random() * 8).toFixed(1);
+      hashrateEl.textContent = `⚡ ${fakeHash} MH/s • Cloud Pool Active`;
+
+      if (scanCount >= targetHit) {
+        balance += AUTO_REWARD;
+        updateBalanceUI();
+        addLog(`[HIT] ${shortAddr} -> +0.00001 GRAM`, "log-hit");
+        scanCount = 0;
+        targetHit = randomTarget();
+      } else {
+        addLog(`[SCAN] ${shortAddr} | 0.00000`, "log-scan");
+      }
+    }, 600);
+  </script>
+</body>
+</html>
