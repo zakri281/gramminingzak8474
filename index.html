@@ -39,7 +39,7 @@
       width: 8px; height: 8px; border-radius: 50%;
       background: #3fb950;
       box-shadow: 0 0 8px #3fb950;
-      animation: pulse 1.4s infinite;
+      animation: pulse 1.2s infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
@@ -52,7 +52,7 @@
     }
     .balance-label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
     .balance-value {
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 800;
       margin-top: 6px;
       color: #58a6ff;
@@ -76,7 +76,7 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 0 28px rgba(47, 129, 247, 0.35);
-      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -88,7 +88,7 @@
       transform: scale(0.94);
       box-shadow: 0 0 14px rgba(47, 129, 247, 0.6);
     }
-    .mine-btn span { font-size: 12px; font-weight: 500; color: #a5d6ff; }
+    .mine-btn span { font-size: 11px; font-weight: 500; color: #a5d6ff; }
 
     .terminal {
       flex: 1;
@@ -97,13 +97,13 @@
       border-radius: 12px;
       padding: 12px;
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.45;
       overflow-y: auto;
       max-height: 220px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
     .terminal-title {
       font-size: 11px;
@@ -136,20 +136,20 @@
 </head>
 <body>
   <div class="header">
-    <div>NODE: TON-PoW #04</div>
+    <div id="userTag">NODE: TON-PoW #04</div>
     <div class="status-badge"><span class="dot" id="statusDot"></span><span id="statusText">SCANNING</span></div>
   </div>
 
   <div class="balance-card">
     <div class="balance-label">Добыто GRAM</div>
-    <div class="balance-value" id="balance">0.00000</div>
-    <div class="hashrate" id="hashrate">⚡ 42.8 MH/s • Cloud Pool Active</div>
+    <div class="balance-value" id="balance">0.000000 GRAM</div>
+    <div class="hashrate" id="hashrate">⚡ 148.2 MH/s • Cloud Pool Active</div>
   </div>
 
   <div class="mine-btn-wrap">
     <button class="mine-btn" id="mineBtn">
       ⛏ MINE
-      <span>+0.00003 GRAM</span>
+      <span>+0.000001 GRAM</span>
     </button>
   </div>
 
@@ -167,15 +167,22 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.username) {
+        document.getElementById("userTag").textContent = `NODE: @${user.username}`;
+      }
     }
 
-    const CLICK_REWARD = 0.00003;
-    const AUTO_REWARD = 0.00001;
+    const CLICK_REWARD = 0.000001;
+    const MIN_AUTO_REWARD = 0.00050;
+    const MAX_AUTO_REWARD = 0.03;
+    const SCAN_SPEED_MS = 180; // Скорость перебора адресов (мс)
 
-    let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
+    let balance = 0;
     let isMining = true;
     let scanCount = 0;
     let targetHit = randomTarget();
+    let needsCloudSync = false;
 
     const balanceEl = document.getElementById("balance");
     const terminalEl = document.getElementById("terminal");
@@ -186,7 +193,12 @@
     const hashrateEl = document.getElementById("hashrate");
 
     function randomTarget() {
-      return [7, 8, 9][Math.floor(Math.random() * 3)];
+      const options = [4, 5, 6, 7, 8, 9];
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function randomReward() {
+      return MIN_AUTO_REWARD + Math.random() * (MAX_AUTO_REWARD - MIN_AUTO_REWARD);
     }
 
     function generateFakeAddress() {
@@ -200,9 +212,36 @@
     }
 
     function updateBalanceUI() {
-      balanceEl.textContent = balance.toFixed(5) + " GRAM";
-      localStorage.setItem("gram_balance", balance.toFixed(5));
+      balanceEl.textContent = balance.toFixed(6) + " GRAM";
+      localStorage.setItem("gram_balance", balance.toFixed(6));
+      needsCloudSync = true;
     }
+
+    // Загрузка баланса из облака Telegram (привязано к аккаунту ТГ)
+    function loadBalance() {
+      const localVal = parseFloat(localStorage.getItem("gram_balance") || "0");
+      if (tg?.CloudStorage) {
+        tg.CloudStorage.getItem("gram_balance", (err, val) => {
+          if (!err && val) {
+            balance = Math.max(parseFloat(val) || 0, localVal);
+          } else {
+            balance = localVal;
+          }
+          balanceEl.textContent = balance.toFixed(6) + " GRAM";
+        });
+      } else {
+        balance = localVal;
+        balanceEl.textContent = balance.toFixed(6) + " GRAM";
+      }
+    }
+
+    // Синхронизация с облаком Telegram раз в 2 секунды (чтобы не перегружать API)
+    setInterval(() => {
+      if (needsCloudSync && tg?.CloudStorage) {
+        tg.CloudStorage.setItem("gram_balance", balance.toFixed(6));
+        needsCloudSync = false;
+      }
+    }, 2000);
 
     function addLog(text, className) {
       const line = document.createElement("div");
@@ -210,21 +249,20 @@
       line.textContent = text;
       terminalEl.appendChild(line);
 
-      // Храним максимум 25 строк, чтобы не тормозило
       while (terminalEl.children.length > 26) {
         terminalEl.removeChild(terminalEl.children[1]);
       }
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
-    // Ручной клик (+0.00003 GRAM)
+    // Ручной клик (+0.000001 GRAM)
     mineBtn.addEventListener("click", () => {
       balance += CLICK_REWARD;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     });
 
-    // Пауза / Запуск фонового сканера
+    // Пауза / Запуск
     toggleBtn.addEventListener("click", () => {
       isMining = !isMining;
       toggleBtn.textContent = isMining ? "⏸ Пауза" : "▶ Запустить";
@@ -237,16 +275,16 @@
     // Кнопка вывода
     document.getElementById("withdrawBtn").addEventListener("click", () => {
       const msg = balance < 10
-        ? `Минимальный вывод: 10.00000 GRAM.\nВаш баланс: ${balance.toFixed(5)} GRAM`
+        ? `Минимальный вывод: 10.000000 GRAM.\nВаш баланс: ${balance.toFixed(6)} GRAM`
         : "Заявка на вывод принята в обработку.";
       if (tg?.showAlert) tg.showAlert(msg);
       else alert(msg);
     });
 
-    // Фоновый перебор адресов (каждые 600 мс)
+    // Старт
+    loadBalance();
     addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
-    addLog("[SYS] Синхронизация блоков... OK", "log-sys");
-    updateBalanceUI();
+    addLog("[SYS] Облачная синхронизация аккаунта... OK", "log-sys");
 
     setInterval(() => {
       if (!isMining) return;
@@ -254,19 +292,20 @@
       scanCount++;
       const addr = generateFakeAddress();
       const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
-      const fakeHash = (40 + Math.random() * 8).toFixed(1);
+      const fakeHash = (140 + Math.random() * 25).toFixed(1);
       hashrateEl.textContent = `⚡ ${fakeHash} MH/s • Cloud Pool Active`;
 
       if (scanCount >= targetHit) {
-        balance += AUTO_REWARD;
+        const reward = randomReward();
+        balance += reward;
         updateBalanceUI();
-        addLog(`[HIT] ${shortAddr} -> +0.00001 GRAM`, "log-hit");
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(5)} GRAM!`, "log-hit");
         scanCount = 0;
         targetHit = randomTarget();
       } else {
         addLog(`[SCAN] ${shortAddr} | 0.00000`, "log-scan");
       }
-    }, 600);
+    }, SCAN_SPEED_MS);
   </script>
 </body>
 </html>
