@@ -105,7 +105,7 @@
       padding: 12px;
       font-family: "SF Mono", Menlo, Consolas, monospace;
       font-size: 11px; line-height: 1.45;
-      overflow-y: auto; max-height: 210px;
+      overflow-y: auto; max-height: 200px;
       display: flex; flex-direction: column; gap: 2px;
     }
     .terminal-title {
@@ -116,9 +116,9 @@
     .log-hit { color: #3fb950; font-weight: 700; }
     .log-sys { color: #58a6ff; }
 
-    .controls { display: flex; gap: 10px; }
+    .controls { display: flex; gap: 8px; }
     .ctrl-btn {
-      flex: 1; padding: 11px; border-radius: 10px;
+      flex: 1; padding: 11px 6px; border-radius: 10px;
       border: 1px solid #30363d; background: #161b22;
       color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;
     }
@@ -149,7 +149,12 @@
       border-radius: 8px; border: 1px solid #30363d;
       background: #0d1117; color: #fff; font-size: 14px;
     }
-    .modal-hint { font-size: 12px; color: #8b949e; }
+    .modal-hint { font-size: 12px; color: #8b949e; line-height: 1.4; }
+    .ref-box {
+      background: #0d1117; border: 1px solid #30363d;
+      border-radius: 8px; padding: 10px;
+      font-size: 12px; color: #58a6ff; word-break: break-all;
+    }
 
     .user-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -213,7 +218,27 @@
 
   <div class="controls">
     <button class="ctrl-btn primary" id="toggleBtn">⏸ Пауза</button>
+    <button class="ctrl-btn" id="refBtn">👥 Друзья</button>
     <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
+  </div>
+
+  <!-- Окно рефералов -->
+  <div class="modal-bg" id="refModal">
+    <div class="modal">
+      <h3>👥 Приглашай друзей</h3>
+      <div class="modal-hint">
+        Получай <b>+0.1 GRAM</b> за каждого нового друга, который запустит майнер по твоей ссылке.
+      </div>
+      <div class="modal-hint" id="refStats" style="color:#3fb950; font-weight:700;">
+        Приглашено: 0 чел. • Заработано: 0.0 GRAM
+      </div>
+      <div class="ref-box" id="refLinkBox">https://t.me/...</div>
+      <div class="controls">
+        <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
+        <button class="ctrl-btn primary" id="shareRefBtn">📤 Поделиться</button>
+      </div>
+      <button class="ctrl-btn" id="closeRef">Закрыть</button>
+    </div>
   </div>
 
   <!-- Окно вывода -->
@@ -283,11 +308,13 @@
 
   <script>
     // ==========================================
-    // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 2 СТРОЧКИ)
+    // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 3 СТРОЧКИ)
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
-    const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с паролем в Apps Script)
+    const BOT_USERNAME = "gramine9484bot"; // <-- Например: my_gram_miner_bot
+    const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
     const MIN_WITHDRAW = 10;
+    const REF_BONUS = 0.1;
 
     // Настройки майнинга (до ~0.85 GRAM в сутки)
     const CLICK_REWARD = 0.000000001;
@@ -297,9 +324,12 @@
 
     const tg = window.Telegram?.WebApp;
     let tgUser = { id: "local_test", username: "@guest" };
+    let startParam = "";
+
     if (tg) {
       tg.ready();
       tg.expand();
+      startParam = tg.initDataUnsafe?.start_param || "";
       if (tg.initDataUnsafe?.user) {
         const u = tg.initDataUnsafe.user;
         tgUser.id = String(u.id);
@@ -310,6 +340,7 @@
 
     let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
     let pendingEarned = 0;
+    let refCount = 0;
     let isMining = true;
     let scanCount = 0;
     let targetHit = randomTarget();
@@ -359,7 +390,6 @@
       localStorage.setItem("gram_balance", balance.toFixed(9));
     }
 
-    // Синхронизация с Google Таблицей (главный источник баланса)
     async function syncWithServer() {
       if (!SCRIPT_URL.startsWith("http")) return;
       const toSend = pendingEarned;
@@ -369,7 +399,8 @@
           action: "sync",
           userId: tgUser.id,
           username: tgUser.username,
-          earned: toSend
+          earned: toSend,
+          startParam: startParam
         });
         if (data.ok) {
           if (data.banned) {
@@ -378,6 +409,7 @@
             return;
           }
           balance = (parseFloat(data.balance) || 0) + pendingEarned;
+          refCount = parseInt(data.refCount) || 0;
           updateBalanceUI();
         } else {
           pendingEarned += toSend;
@@ -396,7 +428,6 @@
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
-    // Клик по кнопке MINE + всплывающая анимация
     mineBtn.addEventListener("click", (e) => {
       balance += CLICK_REWARD;
       pendingEarned += CLICK_REWARD;
@@ -414,7 +445,6 @@
       floatEl.style.left = x + "px";
       floatEl.style.top = y + "px";
       document.body.appendChild(floatEl);
-
       setTimeout(() => floatEl.remove(), 800);
     });
 
@@ -425,6 +455,38 @@
       statusText.textContent = isMining ? "SCANNING" : "PAUSED";
       statusDot.style.background = isMining ? "#3fb950" : "#f85149";
       addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
+    });
+
+    // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
+    const refModal = document.getElementById("refModal");
+    function getRefLink() {
+      return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`;
+    }
+
+    document.getElementById("refBtn").addEventListener("click", () => {
+      document.getElementById("refLinkBox").textContent = getRefLink();
+      const totalBonus = (refCount * REF_BONUS).toFixed(1);
+      document.getElementById("refStats").textContent =
+        `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} GRAM`;
+      refModal.classList.add("open");
+    });
+    document.getElementById("closeRef").addEventListener("click", () => refModal.classList.remove("open"));
+
+    document.getElementById("copyRefBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(getRefLink());
+        showNotice("Реферальная ссылка скопирована!");
+      } catch (e) {
+        showNotice("Скопируйте ссылку вручную из поля выше.");
+      }
+    });
+
+    document.getElementById("shareRefBtn").addEventListener("click", () => {
+      const shareText = encodeURIComponent("⛏ Запускай облачный майнер GRAM вместе со мной!");
+      const shareUrl = encodeURIComponent(getRefLink());
+      const tgShare = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
+      else window.open(tgShare, "_blank");
     });
 
     // === ВЫВОД СРЕДСТВ ===
@@ -539,7 +601,6 @@
       showNotice("Баланс обнулен.");
     });
 
-    // Загрузка списка игроков
     async function loadUsersList() {
       const listEl = document.getElementById("userList");
       listEl.innerHTML = '<div class="modal-hint">Загрузка игроков...</div>';
@@ -554,7 +615,7 @@
           item.className = "user-item" + (u.banned ? " banned" : "");
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId})</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount}</span>
               <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
             </div>
             <div class="user-actions">
