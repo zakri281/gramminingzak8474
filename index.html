@@ -24,6 +24,7 @@
       font-size: 13px;
       color: #8b949e;
     }
+    #userTag { cursor: pointer; user-select: none; }
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -47,12 +48,12 @@
       background: linear-gradient(145deg, #131b2b, #0e1420);
       border: 1px solid #1f2d47;
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
     }
     .balance-label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
     .balance-value {
-      font-size: 28px;
+      font-size: 22px;
       font-weight: 800;
       margin-top: 6px;
       color: #58a6ff;
@@ -60,35 +61,23 @@
     }
     .hashrate { font-size: 12px; color: #3fb950; margin-top: 6px; }
 
-    .mine-btn-wrap {
-      display: flex;
-      justify-content: center;
-      padding: 6px 0;
-    }
+    .mine-btn-wrap { display: flex; justify-content: center; padding: 4px 0; }
     .mine-btn {
-      width: 170px;
-      height: 170px;
+      width: 170px; height: 170px;
       border-radius: 50%;
       border: 3px solid #2f81f7;
       background: radial-gradient(circle at 30% 30%, #1f6feb, #0d2149);
       color: #fff;
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 20px; font-weight: 800;
       cursor: pointer;
       box-shadow: 0 0 28px rgba(47, 129, 247, 0.35);
-      transition: transform 0.06s ease, box-shadow 0.06s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      transition: transform 0.06s ease;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
       user-select: none;
     }
-    .mine-btn:active {
-      transform: scale(0.94);
-      box-shadow: 0 0 14px rgba(47, 129, 247, 0.6);
-    }
-    .mine-btn span { font-size: 11px; font-weight: 500; color: #a5d6ff; }
+    .mine-btn:active { transform: scale(0.94); }
+    .mine-btn span { font-size: 10px; font-weight: 500; color: #a5d6ff; }
 
     .terminal {
       flex: 1;
@@ -97,41 +86,51 @@
       border-radius: 12px;
       padding: 12px;
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.45;
-      overflow-y: auto;
-      max-height: 220px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      font-size: 11px; line-height: 1.45;
+      overflow-y: auto; max-height: 210px;
+      display: flex; flex-direction: column; gap: 2px;
     }
     .terminal-title {
-      font-size: 11px;
-      color: #6e7681;
-      margin-bottom: 4px;
-      border-bottom: 1px solid #161b22;
-      padding-bottom: 4px;
+      font-size: 11px; color: #6e7681;
+      margin-bottom: 4px; border-bottom: 1px solid #161b22; padding-bottom: 4px;
     }
     .log-scan { color: #8b949e; }
     .log-hit { color: #3fb950; font-weight: 700; }
     .log-sys { color: #58a6ff; }
 
-    .controls {
-      display: flex;
-      gap: 10px;
-    }
+    .controls { display: flex; gap: 10px; }
     .ctrl-btn {
-      flex: 1;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #30363d;
-      background: #161b22;
-      color: #e6edf3;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      flex: 1; padding: 12px; border-radius: 10px;
+      border: 1px solid #30363d; background: #161b22;
+      color: #e6edf3; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
+    .ctrl-btn.danger { background: #da3633; border-color: #f85149; }
+
+    /* Модальные окна */
+    .modal-bg {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 360px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { font-size: 16px; color: #fff; }
+    .modal input {
+      width: 100%; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid #30363d;
+      background: #0d1117; color: #fff; font-size: 14px;
+    }
+    .modal-hint { font-size: 12px; color: #8b949e; }
   </style>
 </head>
 <body>
@@ -142,14 +141,14 @@
 
   <div class="balance-card">
     <div class="balance-label">Добыто GRAM</div>
-    <div class="balance-value" id="balance">0.00000000000 GRAM</div>
+    <div class="balance-value" id="balance">0.000000000 GRAM</div>
     <div class="hashrate" id="hashrate">⚡ 148.2 MH/s • Cloud Pool Active</div>
   </div>
 
   <div class="mine-btn-wrap">
     <button class="mine-btn" id="mineBtn">
       ⛏ MINE
-      <span>+0.0000001 GRAM</span>
+      <span>+0.000000001 GRAM</span>
     </button>
   </div>
 
@@ -162,21 +161,59 @@
     <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
   </div>
 
+  <!-- Окно вывода -->
+  <div class="modal-bg" id="withdrawModal">
+    <div class="modal">
+      <h3>💸 Вывод GRAM</h3>
+      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 10 GRAM</div>
+      <input type="text" id="walletInput" placeholder="TON-кошелек (UQ... или EQ...)" />
+      <input type="number" id="amountInput" step="0.01" placeholder="Сумма вывода (GRAM)" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
+        <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Админ-панель -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal">
+      <h3>🛠 Админ-панель</h3>
+      <div class="modal-hint">Изменить свой баланс (GRAM):</div>
+      <input type="number" id="adminBalanceInput" step="0.1" placeholder="Например: 15.5" />
+      <button class="ctrl-btn primary" id="adminSetBalance">Установить баланс</button>
+      <button class="ctrl-btn" id="adminAdd10">+10 GRAM (для теста вывода)</button>
+      <button class="ctrl-btn danger" id="adminReset">Обнулить баланс</button>
+      <button class="ctrl-btn" id="closeAdmin">Закрыть</button>
+    </div>
+  </div>
+
   <script>
+    // ==========================================
+    // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 2 СТРОЧКИ)
+    // ==========================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Шага 1
+    const ADMIN_PASSWORD = "38932"; // <-- СЮДА впиши свой пароль для админки
+    const MIN_WITHDRAW = 5; // Минимальная сумма вывода
+
+    // Настройки майнинга (до ~0.85 GRAM в сутки)
+    const CLICK_REWARD = 0.000000001;
+    const MIN_AUTO_REWARD = 0.000002;
+    const MAX_AUTO_REWARD = 0.000020;
+    const SCAN_SPEED_MS = 180;
+
     const tg = window.Telegram?.WebApp;
+    let tgUser = { id: "local_test", username: "@guest" };
     if (tg) {
       tg.ready();
       tg.expand();
-      const user = tg.initDataUnsafe?.user;
-      if (user?.username) {
-        document.getElementById("userTag").textContent = `NODE: @${user.username}`;
+      if (tg.initDataUnsafe?.user) {
+        const u = tg.initDataUnsafe.user;
+        tgUser.id = String(u.id);
+        tgUser.username = u.username ? `@${u.username}` : (u.first_name || "User");
+        document.getElementById("userTag").textContent = `NODE: ${tgUser.username}`;
       }
     }
-
-    const CLICK_REWARD = 0.0000001;
-    const MIN_AUTO_REWARD = 0.000002;
-    const MAX_AUTO_REWARD = 0.000020;
-    const SCAN_SPEED_MS = 280; // Скорость перебора адресов (мс)
 
     let balance = 0;
     let isMining = true;
@@ -192,6 +229,11 @@
     const statusDot = document.getElementById("statusDot");
     const hashrateEl = document.getElementById("hashrate");
 
+    function showNotice(text) {
+      if (tg?.showAlert) tg.showAlert(text);
+      else alert(text);
+    }
+
     function randomTarget() {
       const options = [4, 5, 6, 7, 8, 9];
       return options[Math.floor(Math.random() * options.length)];
@@ -205,9 +247,7 @@
       const prefix = Math.random() > 0.5 ? "UQ" : "EQ";
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
       let body = "";
-      for (let i = 0; i < 46; i++) {
-        body += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 46; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
       return prefix + body;
     }
 
@@ -217,16 +257,11 @@
       needsCloudSync = true;
     }
 
-    // Загрузка баланса из облака Telegram (привязано к аккаунту ТГ)
     function loadBalance() {
       const localVal = parseFloat(localStorage.getItem("gram_balance") || "0");
       if (tg?.CloudStorage) {
         tg.CloudStorage.getItem("gram_balance", (err, val) => {
-          if (!err && val) {
-            balance = Math.max(parseFloat(val) || 0, localVal);
-          } else {
-            balance = localVal;
-          }
+          balance = (!err && val) ? Math.max(parseFloat(val) || 0, localVal) : localVal;
           balanceEl.textContent = balance.toFixed(9) + " GRAM";
         });
       } else {
@@ -235,7 +270,6 @@
       }
     }
 
-    // Синхронизация с облаком Telegram раз в 2 секунды (чтобы не перегружать API)
     setInterval(() => {
       if (needsCloudSync && tg?.CloudStorage) {
         tg.CloudStorage.setItem("gram_balance", balance.toFixed(9));
@@ -248,21 +282,16 @@
       line.className = className;
       line.textContent = text;
       terminalEl.appendChild(line);
-
-      while (terminalEl.children.length > 26) {
-        terminalEl.removeChild(terminalEl.children[1]);
-      }
+      while (terminalEl.children.length > 26) terminalEl.removeChild(terminalEl.children[1]);
       terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
-    // Ручной клик (+0.000001 GRAM)
     mineBtn.addEventListener("click", () => {
       balance += CLICK_REWARD;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     });
 
-    // Пауза / Запуск
     toggleBtn.addEventListener("click", () => {
       isMining = !isMining;
       toggleBtn.textContent = isMining ? "⏸ Пауза" : "▶ Запустить";
@@ -272,13 +301,84 @@
       addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
     });
 
-    // Кнопка вывода
+    // === ВЫВОД СРЕДСТВ ===
+    const withdrawModal = document.getElementById("withdrawModal");
     document.getElementById("withdrawBtn").addEventListener("click", () => {
-      const msg = balance < 5
-        ? `Минимальный вывод: 5.000000 GRAM.\nВаш баланс: ${balance.toFixed(9)} GRAM`
-        : "Заявка на вывод принята в обработку.";
-      if (tg?.showAlert) tg.showAlert(msg);
-      else alert(msg);
+      document.getElementById("withdrawHint").textContent =
+        `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
+      withdrawModal.classList.add("open");
+    });
+    document.getElementById("closeWithdraw").addEventListener("click", () => {
+      withdrawModal.classList.remove("open");
+    });
+
+    document.getElementById("sendWithdraw").addEventListener("click", async () => {
+      const wallet = document.getElementById("walletInput").value.trim();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+
+      if (!wallet || wallet.length < 20) return showNotice("Введите корректный TON-кошелек.");
+      if (isNaN(amount) || amount < MIN_WITHDRAW) return showNotice(`Минимальный вывод: ${MIN_WITHDRAW} GRAM.`);
+      if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            userId: tgUser.id,
+            username: tgUser.username,
+            wallet: wallet,
+            amount: amount.toFixed(6)
+          })
+        });
+        balance -= amount;
+        updateBalanceUI();
+        withdrawModal.classList.remove("open");
+        showNotice(`Заявка на ${amount} GRAM отправлена! Ожидайте выплату.`);
+      } catch (e) {
+        showNotice("Ошибка отправки. Проверьте интернет.");
+      }
+    });
+
+    // === СЕКРЕТНАЯ АДМИН-ПАНЕЛЬ (5 нажатий на "NODE: ..." вверху слева) ===
+    let adminTaps = 0;
+    let tapTimer = null;
+    const adminModal = document.getElementById("adminModal");
+
+    document.getElementById("userTag").addEventListener("click", () => {
+      adminTaps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { adminTaps = 0; }, 1500);
+
+      if (adminTaps >= 5) {
+        adminTaps = 0;
+        const pass = prompt("Введите пароль администратора:");
+        if (pass === ADMIN_PASSWORD) {
+          adminModal.classList.add("open");
+        } else if (pass !== null) {
+          showNotice("Неверный пароль.");
+        }
+      }
+    });
+
+    document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
+    document.getElementById("adminSetBalance").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("adminBalanceInput").value);
+      if (!isNaN(val) && val >= 0) {
+        balance = val;
+        updateBalanceUI();
+        showNotice("Баланс обновлен!");
+      }
+    });
+    document.getElementById("adminAdd10").addEventListener("click", () => {
+      balance += 10;
+      updateBalanceUI();
+      showNotice("+10 GRAM начислено!");
+    });
+    document.getElementById("adminReset").addEventListener("click", () => {
+      balance = 0;
+      updateBalanceUI();
+      showNotice("Баланс обнулен.");
     });
 
     // Старт
@@ -288,7 +388,6 @@
 
     setInterval(() => {
       if (!isMining) return;
-
       scanCount++;
       const addr = generateFakeAddress();
       const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
@@ -299,7 +398,7 @@
         const reward = randomReward();
         balance += reward;
         updateBalanceUI();
-        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(9)} GRAM!`, "log-hit");
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} GRAM!`, "log-hit");
         scanCount = 0;
         targetHit = randomTarget();
       } else {
