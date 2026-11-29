@@ -202,7 +202,7 @@
   <div class="balance-card">
     <div class="balance-label">Добыто GRAM</div>
     <div class="balance-value" id="balance">0.000000000 GRAM</div>
-    <div class="hashrate" id="hashrate">⚡ 148.2 MH/s • Cloud Pool Active</div>
+    <div class="hashrate" id="hashrate">⚡ 25 MH/s • Cloud Pool Active</div>
   </div>
 
   <div class="mine-btn-wrap">
@@ -729,7 +729,7 @@
       scanCount++;
       const addr = generateFakeAddress();
       const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
-      const fakeHash = (140 + Math.random() * 25).toFixed(1);
+      const fakeHash = (23 + Math.random() * 4).toFixed(1);
       hashrateEl.textContent = `⚡ ${fakeHash} MH/s • Cloud Pool Active`;
 
       if (scanCount >= targetHit) {
