@@ -274,8 +274,8 @@
 
     // Кнопка вывода
     document.getElementById("withdrawBtn").addEventListener("click", () => {
-      const msg = balance < 10
-        ? `Минимальный вывод: 10.000000 GRAM.\nВаш баланс: ${balance.toFixed(9)} GRAM`
+      const msg = balance < 5
+        ? `Минимальный вывод: 5.000000 GRAM.\nВаш баланс: ${balance.toFixed(9)} GRAM`
         : "Заявка на вывод принята в обработку.";
       if (tg?.showAlert) tg.showAlert(msg);
       else alert(msg);
