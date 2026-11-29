@@ -299,7 +299,7 @@
         const reward = randomReward();
         balance += reward;
         updateBalanceUI();
-        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(5)} GRAM!`, "log-hit");
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} GRAM!`, "log-hit");
         scanCount = 0;
         targetHit = randomTarget();
       } else {
