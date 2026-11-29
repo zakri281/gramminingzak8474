@@ -80,7 +80,6 @@
     .mine-btn:active { transform: scale(0.94); }
     .mine-btn span { font-size: 10px; font-weight: 500; color: #a5d6ff; }
 
-    /* Всплывающий текст при клике */
     .float-text {
       position: fixed;
       pointer-events: none;
@@ -152,7 +151,6 @@
     }
     .modal-hint { font-size: 12px; color: #8b949e; }
 
-    /* Список пользователей в админке */
     .user-list {
       display: flex; flex-direction: column; gap: 8px;
       max-height: 260px; overflow-y: auto;
@@ -176,7 +174,6 @@
     .mini-btn.ban { background: #da3633; border-color: #f85149; }
     .mini-btn.unban { background: #238636; border-color: #2ea043; }
 
-    /* Экран бана */
     #banScreen {
       display: none; position: fixed; inset: 0;
       background: #0b0f17; z-index: 999;
@@ -254,7 +251,6 @@
         <button class="ctrl-btn" id="tabUsers">👥 Игроки</button>
       </div>
 
-      <!-- Вкладка: Мой баланс -->
       <div id="adminSelfSection" style="display:flex; flex-direction:column; gap:8px;">
         <input type="number" id="adminBalanceInput" step="0.1" placeholder="Новый баланс (например: 15.5)" />
         <button class="ctrl-btn primary" id="adminSetBalance">Установить баланс</button>
@@ -262,7 +258,6 @@
         <button class="ctrl-btn danger" id="adminReset">Обнулить баланс</button>
       </div>
 
-      <!-- Вкладка: Другие игроки -->
       <div id="adminUsersSection" style="display:none; flex-direction:column; gap:8px;">
         <button class="ctrl-btn" id="refreshUsersBtn">🔄 Обновить список</button>
         <div class="user-list" id="userList">
@@ -292,7 +287,7 @@
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
     const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с паролем в Apps Script)
-    const MIN_WITHDRAW = 5;
+    const MIN_WITHDRAW = 10;
 
     // Настройки майнинга (до ~0.85 GRAM в сутки)
     const CLICK_REWARD = 0.000000001;
@@ -314,6 +309,7 @@
     }
 
     let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
+    let pendingEarned = 0;
     let isMining = true;
     let scanCount = 0;
     let targetHit = randomTarget();
@@ -363,15 +359,17 @@
       localStorage.setItem("gram_balance", balance.toFixed(9));
     }
 
-    // Синхронизация с Google Таблицей (проверка бана и правок от админа)
+    // Синхронизация с Google Таблицей (главный источник баланса)
     async function syncWithServer() {
       if (!SCRIPT_URL.startsWith("http")) return;
+      const toSend = pendingEarned;
+      pendingEarned = 0;
       try {
         const data = await apiCall({
           action: "sync",
           userId: tgUser.id,
           username: tgUser.username,
-          balance: balance
+          earned: toSend
         });
         if (data.ok) {
           if (data.banned) {
@@ -379,12 +377,14 @@
             document.getElementById("banScreen").classList.add("open");
             return;
           }
-          if (data.forceBalance || data.balance > balance) {
-            balance = parseFloat(data.balance) || 0;
-            updateBalanceUI();
-          }
+          balance = (parseFloat(data.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+        } else {
+          pendingEarned += toSend;
         }
-      } catch (e) {}
+      } catch (e) {
+        pendingEarned += toSend;
+      }
     }
 
     function addLog(text, className) {
@@ -399,6 +399,7 @@
     // Клик по кнопке MINE + всплывающая анимация
     mineBtn.addEventListener("click", (e) => {
       balance += CLICK_REWARD;
+      pendingEarned += CLICK_REWARD;
       updateBalanceUI();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 
@@ -444,18 +445,21 @@
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
 
       try {
-        await apiCall({
+        const res = await apiCall({
           action: "withdraw",
           userId: tgUser.id,
           username: tgUser.username,
           wallet: wallet,
           amount: amount.toFixed(6)
         });
-        balance -= amount;
-        updateBalanceUI();
-        await syncWithServer();
-        withdrawModal.classList.remove("open");
-        showNotice(`Заявка на ${amount} GRAM отправлена!`);
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          withdrawModal.classList.remove("open");
+          showNotice(`Заявка на ${amount} GRAM отправлена!`);
+        } else {
+          showNotice("Ошибка сервера: " + (res.error || "попробуйте позже"));
+        }
       } catch (e) {
         showNotice("Ошибка отправки. Проверьте интернет.");
       }
@@ -489,7 +493,6 @@
       }
     });
 
-    // Переключение вкладок админки
     const tabSelf = document.getElementById("tabSelf");
     const tabUsers = document.getElementById("tabUsers");
     const selfSec = document.getElementById("adminSelfSection");
@@ -505,16 +508,35 @@
       loadUsersList();
     });
 
+    async function setOwnBalance(newBal) {
+      balance = newBal;
+      pendingEarned = 0;
+      updateBalanceUI();
+      if (SCRIPT_URL.startsWith("http")) {
+        await apiCall({
+          action: "admin_update",
+          password: ADMIN_PASSWORD,
+          targetId: tgUser.id,
+          newBalance: newBal
+        });
+      }
+    }
+
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
-    document.getElementById("adminSetBalance").addEventListener("click", () => {
+    document.getElementById("adminSetBalance").addEventListener("click", async () => {
       const val = parseFloat(document.getElementById("adminBalanceInput").value);
-      if (!isNaN(val) && val >= 0) { balance = val; updateBalanceUI(); syncWithServer(); showNotice("Баланс обновлен!"); }
+      if (!isNaN(val) && val >= 0) {
+        await setOwnBalance(val);
+        showNotice("Баланс обновлен!");
+      }
     });
-    document.getElementById("adminAdd10").addEventListener("click", () => {
-      balance += 10; updateBalanceUI(); syncWithServer(); showNotice("+10 GRAM начислено!");
+    document.getElementById("adminAdd10").addEventListener("click", async () => {
+      await setOwnBalance(balance + 10);
+      showNotice("+10 GRAM начислено!");
     });
-    document.getElementById("adminReset").addEventListener("click", () => {
-      balance = 0; updateBalanceUI(); syncWithServer(); showNotice("Баланс обнулен.");
+    document.getElementById("adminReset").addEventListener("click", async () => {
+      await setOwnBalance(0);
+      showNotice("Баланс обнулен.");
     });
 
     // Загрузка списка игроков
@@ -597,6 +619,7 @@
       if (scanCount >= targetHit) {
         const reward = randomReward();
         balance += reward;
+        pendingEarned += reward;
         updateBalanceUI();
         addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} GRAM!`, "log-hit");
         scanCount = 0;
