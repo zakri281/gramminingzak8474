@@ -670,7 +670,7 @@
         const now = Date.now();
         clickTimes.push(now);
         clickTimes = clickTimes.filter(t => now - t < 1000);
-        if (clickTimes.length > 6) {
+        if (clickTimes.length > 9) {
           triggerAutoBan("превышена допустимая скорость кликов (автокликер).");
           return;
         }
