@@ -373,6 +373,8 @@
     // ==========================================
     // НАСТРОЙКИ
     // ==========================================
+    // Только админ (доступ к закрытой вкладке и тестовым серверам)
+    const ADMIN_IDS = ["6984423889"];
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
     const BOT_USERNAME = "gramine9484bot"; // <-- Например: my_gram_miner_bot
     const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
@@ -593,7 +595,7 @@
     });
 
     navServers.addEventListener("click", () => {
-      const isAdmin = WHITELIST_IDS.includes(tgUser.id);
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
       if (!SERVERS_TAB_OPEN && !isAdmin) {
         return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
       }
@@ -608,7 +610,7 @@
     function renderServers() {
       const list = document.getElementById("serverList");
       list.innerHTML = "";
-      const isAdmin = WHITELIST_IDS.includes(tgUser.id);
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
 
       SERVERS.forEach(s => {
         const isOwned = serverLevel >= s.level;
