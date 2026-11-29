@@ -135,18 +135,18 @@
       background: #111622;
       border-top: 1px solid #21262d;
       display: flex;
-      padding: 8px 12px;
-      gap: 10px;
+      padding: 8px 10px;
+      gap: 8px;
       z-index: 80;
     }
     .nav-btn {
       flex: 1;
-      padding: 10px;
+      padding: 10px 6px;
       border-radius: 10px;
       border: 1px solid #21262d;
       background: #161b22;
       color: #8b949e;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -156,7 +156,7 @@
       color: #fff;
     }
 
-    /* Карточки серверов */
+    /* Карточки серверов и переводов */
     .section-title { font-size: 18px; font-weight: 800; color: #fff; }
     .server-card {
       background: #161b22;
@@ -169,6 +169,11 @@
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
     .server-desc { font-size: 12px; color: #8b949e; font-style: italic; line-height: 1.4; }
     .server-stats { font-size: 12px; color: #58a6ff; }
+    .field-input {
+      width: 100%; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid #30363d;
+      background: #0d1117; color: #fff; font-size: 14px;
+    }
 
     .modal-bg {
       display: none;
@@ -264,7 +269,19 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: СЕРВЕРЫ -->
+  <!-- ВКЛАДКА 2: ПЕРЕВОДЫ -->
+  <div class="tab-page" id="pageTransfer">
+    <div class="section-title">🔁 Перевод GRAM</div>
+    <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 GRAM). Получателю придёт уведомление в Telegram.</div>
+    <div class="server-card">
+      <div class="modal-hint" id="transferBalHint">Доступно: 0.000000 GRAM</div>
+      <input type="text" class="field-input" id="transferTargetInput" placeholder="ID или @username получателя" />
+      <input type="number" class="field-input" id="transferAmountInput" step="0.01" placeholder="Сумма (GRAM)" />
+      <button class="ctrl-btn primary" id="sendTransferBtn">🚀 Отправить GRAM</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: СЕРВЕРЫ -->
   <div class="tab-page" id="pageServers">
     <div class="section-title">🖥 Прокачка серверов</div>
     <div class="modal-hint">Улучшай железо, чтобы добывать больше GRAM в секунду.</div>
@@ -274,6 +291,7 @@
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <div class="bottom-nav">
     <button class="nav-btn active" id="navMain">⛏ Главная</button>
+    <button class="nav-btn" id="navTransfer">🔁 Переводы</button>
     <button class="nav-btn" id="navServers">🖥 Серверы</button>
   </div>
 
@@ -373,8 +391,6 @@
     // ==========================================
     // НАСТРОЙКИ
     // ==========================================
-    // Только админ (доступ к закрытой вкладке и тестовым серверам)
-    const ADMIN_IDS = ["6984423889"];
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
     const BOT_USERNAME = "gramine9484bot"; // <-- Например: my_gram_miner_bot
     const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
@@ -385,7 +401,10 @@
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Белый список админа (доступ к закрытым вкладкам, тестовым серверам и отключение антикликера)
+    // Только админ (доступ к закрытой вкладке «Серверы» и тестовым серверам Lv.3/Lv.4)
+    const ADMIN_IDS = ["6984423889"];
+
+    // Белый список (только отключение антикликера)
     const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
 
     // Список серверов
@@ -583,15 +602,24 @@
 
     // === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ВНИЗУ ===
     const pageMain = document.getElementById("pageMain");
+    const pageTransfer = document.getElementById("pageTransfer");
     const pageServers = document.getElementById("pageServers");
     const navMain = document.getElementById("navMain");
+    const navTransfer = document.getElementById("navTransfer");
     const navServers = document.getElementById("navServers");
 
-    navMain.addEventListener("click", () => {
-      pageMain.classList.add("active");
-      pageServers.classList.remove("active");
-      navMain.classList.add("active");
-      navServers.classList.remove("active");
+    function openTab(page, navBtn) {
+      [pageMain, pageTransfer, pageServers].forEach(p => p.classList.remove("active"));
+      [navMain, navTransfer, navServers].forEach(b => b.classList.remove("active"));
+      page.classList.add("active");
+      navBtn.classList.add("active");
+    }
+
+    navMain.addEventListener("click", () => openTab(pageMain, navMain));
+
+    navTransfer.addEventListener("click", () => {
+      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openTab(pageTransfer, navTransfer);
     });
 
     navServers.addEventListener("click", () => {
@@ -600,10 +628,52 @@
         return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
       }
       renderServers();
-      pageMain.classList.remove("active");
-      pageServers.classList.add("active");
-      navMain.classList.remove("active");
-      navServers.classList.add("active");
+      openTab(pageServers, navServers);
+    });
+
+    // === ПЕРЕВОД GRAM ===
+    document.getElementById("sendTransferBtn").addEventListener("click", async () => {
+      const target = document.getElementById("transferTargetInput").value.trim();
+      const amount = parseFloat(document.getElementById("transferAmountInput").value);
+      const btn = document.getElementById("sendTransferBtn");
+
+      if (!target) return showNotice("Введите Telegram ID или @username получателя.");
+      if (isNaN(amount) || amount < 0.01) return showNotice("Минимальная сумма перевода: 0.01 GRAM.");
+      if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "transfer",
+          userId: tgUser.id,
+          target: target,
+          amount: amount,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("transferTargetInput").value = "";
+          document.getElementById("transferAmountInput").value = "";
+          addLog(`[SYS] Перевод ${amount} GRAM -> ${res.recipient}`, "log-sys");
+          showNotice(`✅ Переведено ${amount} GRAM игроку ${res.recipient}!`);
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось выполнить перевод"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети. Попробуйте позже.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Отправить GRAM";
+      }
     });
 
     // === ПРОКАЧКА СЕРВЕРА ===
