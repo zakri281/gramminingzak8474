@@ -300,7 +300,7 @@
   <div class="modal-bg" id="withdrawModal">
     <div class="modal">
       <h3>💸 Вывод GRAM</h3>
-      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 1 GRAM</div>
+      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 10 GRAM</div>
       <input type="text" id="walletInput" placeholder="TON-кошелек (UQ... или EQ...)" />
       <input type="number" id="amountInput" step="0.01" placeholder="Сумма вывода (GRAM)" />
       <div class="controls">
@@ -370,13 +370,13 @@
     const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
 
     // Поменяй false на true, чтобы открыть вкладку «Серверы» для всех игроков:
-    const SERVERS_TAB_OPEN = true;
+    const SERVERS_TAB_OPEN = false;
 
-    const MIN_WITHDRAW = 1;
+    const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
     // Белый список админа (доступ к закрытым вкладкам + отключение антикликера)
-    const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
+    const WHITELIST_IDS = ["6984423889", "local_test"];
 
     // Список серверов
     const SERVERS = [
@@ -387,7 +387,7 @@
         price: 0,
         hashMin: 23,
         hashMax: 27,
-        clickReward: 0.000000002,
+        clickReward: 0.000000001,
         minAuto: 0.000010,
         maxAuto: 0.000040
       },
@@ -396,11 +396,35 @@
         name: "Newbie 2.0",
         desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
         price: 2.50,
-        hashMin: 33,
-        hashMax: 38,
-        clickReward: 0.00005,
+        hashMin: 48,
+        hashMax: 56,
+        clickReward: 0.000000002,
         minAuto: 0.000020,
         maxAuto: 0.000080
+      },
+      {
+        level: 3,
+        name: "Балконная ферма",
+        desc: "Три б/у видеокарты на деревянной табуретке. Соседи думают, что у тебя дома взлетает Боинг, зато зимой батареи можно не включать.",
+        price: 0,
+        comingSoon: true,
+        hashMin: 110,
+        hashMax: 130,
+        clickReward: 0.000000005,
+        minAuto: 0.000040,
+        maxAuto: 0.000160
+      },
+      {
+        level: 4,
+        name: "Квантовый тостер",
+        desc: "Секретная разработка из гаража. Питается напрямую от городской подстанции и поджаривает хлеб параллельно с майнингом.",
+        price: 0,
+        comingSoon: true,
+        hashMin: 280,
+        hashMax: 320,
+        clickReward: 0.000000010,
+        minAuto: 0.000080,
+        maxAuto: 0.000320
       }
     ];
 
@@ -583,7 +607,9 @@
         card.className = "server-card" + (isCurrent ? " active" : "");
 
         let btnHtml = "";
-        if (isCurrent) {
+        if (s.comingSoon) {
+          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.6; cursor:not-allowed;">⏳ СКОРО</button>`;
+        } else if (isCurrent) {
           btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
         } else if (isOwned) {
           btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
