@@ -107,7 +107,6 @@
     .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
     .ctrl-btn.danger { background: #da3633; border-color: #f85149; }
 
-    /* Модальные окна */
     .modal-bg {
       display: none;
       position: fixed; inset: 0;
@@ -174,7 +173,8 @@
       </div>
     </div>
   </div>
-<!-- Окно ввода пароля -->
+
+  <!-- Окно ввода пароля -->
   <div class="modal-bg" id="passwordModal">
     <div class="modal">
       <h3>🔐 Вход в админ-панель</h3>
@@ -185,6 +185,7 @@
       </div>
     </div>
   </div>
+
   <!-- Админ-панель -->
   <div class="modal-bg" id="adminModal">
     <div class="modal">
@@ -202,9 +203,9 @@
     // ==========================================
     // НАСТРОЙКИ (ПОМЕНЯЙ ЭТИ 2 СТРОЧКИ)
     // ==========================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Шага 1
-    const ADMIN_PASSWORD = "38932"; // <-- СЮДА впиши свой пароль для админки
-    const MIN_WITHDRAW = 5; // Минимальная сумма вывода
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
+    const ADMIN_PASSWORD = "23546"; // <-- СЮДА впиши свой пароль для админки
+    const MIN_WITHDRAW = 10; // Минимальная сумма вывода
 
     // Настройки майнинга (до ~0.85 GRAM в сутки)
     const CLICK_REWARD = 0.000000001;
@@ -354,6 +355,8 @@
     let adminTaps = 0;
     let tapTimer = null;
     const adminModal = document.getElementById("adminModal");
+    const passwordModal = document.getElementById("passwordModal");
+    const adminPassInput = document.getElementById("adminPassInput");
 
     document.getElementById("userTag").addEventListener("click", () => {
       adminTaps++;
@@ -362,12 +365,22 @@
 
       if (adminTaps >= 5) {
         adminTaps = 0;
-        const pass = prompt("Введите пароль администратора:");
-        if (pass === ADMIN_PASSWORD) {
-          adminModal.classList.add("open");
-        } else if (pass !== null) {
-          showNotice("Неверный пароль.");
-        }
+        adminPassInput.value = "";
+        passwordModal.classList.add("open");
+        adminPassInput.focus();
+      }
+    });
+
+    document.getElementById("closePass").addEventListener("click", () => {
+      passwordModal.classList.remove("open");
+    });
+
+    document.getElementById("submitPass").addEventListener("click", () => {
+      if (adminPassInput.value === ADMIN_PASSWORD) {
+        passwordModal.classList.remove("open");
+        adminModal.classList.add("open");
+      } else {
+        showNotice("Неверный пароль.");
       }
     });
 
