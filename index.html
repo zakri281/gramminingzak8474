@@ -212,8 +212,8 @@
     }
 
     function updateBalanceUI() {
-      balanceEl.textContent = balance.toFixed(6) + " GRAM";
-      localStorage.setItem("gram_balance", balance.toFixed(6));
+      balanceEl.textContent = balance.toFixed(9) + " GRAM";
+      localStorage.setItem("gram_balance", balance.toFixed(9));
       needsCloudSync = true;
     }
 
@@ -227,18 +227,18 @@
           } else {
             balance = localVal;
           }
-          balanceEl.textContent = balance.toFixed(6) + " GRAM";
+          balanceEl.textContent = balance.toFixed(9) + " GRAM";
         });
       } else {
         balance = localVal;
-        balanceEl.textContent = balance.toFixed(6) + " GRAM";
+        balanceEl.textContent = balance.toFixed(9) + " GRAM";
       }
     }
 
     // Синхронизация с облаком Telegram раз в 2 секунды (чтобы не перегружать API)
     setInterval(() => {
       if (needsCloudSync && tg?.CloudStorage) {
-        tg.CloudStorage.setItem("gram_balance", balance.toFixed(6));
+        tg.CloudStorage.setItem("gram_balance", balance.toFixed(9));
         needsCloudSync = false;
       }
     }, 2000);
@@ -275,7 +275,7 @@
     // Кнопка вывода
     document.getElementById("withdrawBtn").addEventListener("click", () => {
       const msg = balance < 10
-        ? `Минимальный вывод: 10.000000 GRAM.\nВаш баланс: ${balance.toFixed(6)} GRAM`
+        ? `Минимальный вывод: 10.000000 GRAM.\nВаш баланс: ${balance.toFixed(9)} GRAM`
         : "Заявка на вывод принята в обработку.";
       if (tg?.showAlert) tg.showAlert(msg);
       else alert(msg);
@@ -299,7 +299,7 @@
         const reward = randomReward();
         balance += reward;
         updateBalanceUI();
-        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} GRAM!`, "log-hit");
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(9)} GRAM!`, "log-hit");
         scanCount = 0;
         targetHit = randomTarget();
       } else {
