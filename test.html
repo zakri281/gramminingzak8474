@@ -17,7 +17,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 14px 16px 20px 16px;
+      padding: 14px 16px 24px 16px;
       overflow-x: hidden;
       user-select: none;
     }
@@ -26,7 +26,7 @@
     .tab-page { display: none; flex-direction: column; flex: 1; }
     .tab-page.active { display: flex; }
 
-    /* Верхняя плашка (как Join squad >) */
+    /* Верхняя плашка */
     .top-pill {
       width: 100%;
       background: rgba(255, 255, 255, 0.08);
@@ -45,6 +45,7 @@
       cursor: pointer;
       margin-bottom: 22px;
     }
+    .top-pill:active { background: rgba(255, 255, 255, 0.14); }
     .status-dot {
       width: 8px; height: 8px; border-radius: 50%;
       background: #38e878;
@@ -119,9 +120,7 @@
       transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
       outline: none;
     }
-    .coin-btn:active {
-      transform: scale(0.94);
-    }
+    .coin-btn:active { transform: scale(0.94); }
     .coin-outer {
       width: 100%;
       height: 100%;
@@ -152,7 +151,6 @@
       position: relative;
       overflow: hidden;
     }
-    /* Блик на монете */
     .coin-inner::before {
       content: "";
       position: absolute;
@@ -192,7 +190,6 @@
     .bottom-area {
       display: flex;
       flex-direction: column;
-      gap: 14px;
       margin-top: auto;
     }
     .bottom-row {
@@ -260,24 +257,31 @@
     .dock-icon { font-size: 20px; line-height: 1.1; }
     .dock-label { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
 
-    /* Нижний прогресс-бар */
-    .progress-track {
-      width: 100%;
-      height: 12px;
-      background: rgba(0, 20, 60, 0.55);
+    /* Терминал внутри окна «Процесс майнинга» */
+    .terminal {
+      background: rgba(2, 7, 18, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      padding: 1px;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .progress-fill {
-      height: 100%;
-      width: 20%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #1ea8ff 0%, #6ce0ff 55%, #ffffff 100%);
-      box-shadow: 0 0 14px rgba(108, 224, 255, 0.85);
-      transition: width 0.18s linear;
+    .terminal-title {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 4px;
     }
+    .log-scan { color: rgba(255, 255, 255, 0.58); }
+    .log-hit { color: #4ce88a; font-weight: 700; }
+    .log-sys { color: #6ce0ff; }
 
     /* Внутренние страницы (Серверы, Переводы) */
     .sub-header {
@@ -413,15 +417,14 @@
 
   <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
   <div class="tab-page active" id="pageMain">
-    <div class="top-pill" id="userTag">
+    <div class="top-pill" id="openScannerBtn">
       <span class="status-dot" id="statusDot"></span>
-      <span id="userNameLabel">GRAM Cloud Pool</span>
-      <span style="opacity:0.5;">›</span>
+      <span>Процесс майнинга</span>
     </div>
 
     <div class="balance-block">
       <div class="balance-row">
-        <svg class="mini-coin" viewBox="0 0 64 64" fill="none">
+        <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
           <defs>
             <linearGradient id="mc1" x1="0" y1="0" x2="64" y2="64">
               <stop offset="0%" stop-color="#a8ecff"/>
@@ -485,10 +488,6 @@
           </button>
         </div>
       </div>
-
-      <div class="progress-track">
-        <div class="progress-fill" id="scanProgress"></div>
-      </div>
     </div>
   </div>
 
@@ -517,6 +516,17 @@
     </div>
     <div class="modal-hint" style="margin-bottom:12px;">Улучшай железо, чтобы добывать больше GRAM в секунду.</div>
     <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+
+  <!-- Окно «Процесс майнинга» (перебор адресов) -->
+  <div class="modal-bg" id="scannerModal">
+    <div class="modal">
+      <h3>⚡ Процесс майнинга</h3>
+      <div class="terminal" id="terminal">
+        <div class="terminal-title">LIVE ADDRESS SCANNER (TON PoW GIVER)</div>
+      </div>
+      <button class="ctrl-btn primary" id="closeScanner">Свернуть</button>
+    </div>
   </div>
 
   <!-- Окно рефералов -->
@@ -625,11 +635,11 @@
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Только админ (доступ к закрытой вкладке и тестовым серверам)
-    const ADMIN_IDS = ["6984423889"];
+    // Только админ (админ-панель, закрытая вкладка и тестовые серверы)
+    const ADMIN_IDS = ["6984423889", "local_test"];
 
     // Белый список (только отключение антикликера)
-    const WHITELIST_IDS = ["6984423889", "local_test"];
+    const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
 
     const SERVERS = [
       {
@@ -639,7 +649,7 @@
         price: 0,
         hashMin: 23,
         hashMax: 27,
-        clickReward: 0.000000001,
+        clickReward: 0.000000002,
         minAuto: 0.000010,
         maxAuto: 0.000040
       },
@@ -650,7 +660,7 @@
         price: 2.50,
         hashMin: 48,
         hashMax: 56,
-        clickReward: 0.000000002,
+        clickReward: 0.000005,
         minAuto: 0.000020,
         maxAuto: 0.000080
       },
@@ -662,7 +672,7 @@
         comingSoon: true,
         hashMin: 110,
         hashMax: 130,
-        clickReward: 0.000000005,
+        clickReward: 0.00001,
         minAuto: 0.000040,
         maxAuto: 0.000160
       },
@@ -674,7 +684,7 @@
         comingSoon: true,
         hashMin: 280,
         hashMax: 320,
-        clickReward: 0.000000010,
+        clickReward: 0.00005,
         minAuto: 0.000080,
         maxAuto: 0.000320
       }
@@ -695,7 +705,6 @@
         const u = tg.initDataUnsafe.user;
         tgUser.id = String(u.id);
         tgUser.username = u.username ? `@${u.username}` : (u.first_name || "User");
-        document.getElementById("userNameLabel").textContent = tgUser.username;
       }
     }
 
@@ -710,12 +719,16 @@
 
     const balanceEl = document.getElementById("balance");
     const rankServerName = document.getElementById("rankServerName");
+    const terminalEl = document.getElementById("terminal");
     const mineBtn = document.getElementById("mineBtn");
     const toggleBtn = document.getElementById("toggleBtn");
     const statusDot = document.getElementById("statusDot");
     const hashValueEl = document.getElementById("hashValue");
     const hashSubEl = document.getElementById("hashSub");
-    const scanProgressEl = document.getElementById("scanProgress");
+
+    function formatGram(val) {
+      return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
+    }
 
     function getCurrentServer() {
       return SERVERS.find(s => s.level === serverLevel) || SERVERS[0];
@@ -749,6 +762,23 @@
     function randomReward() {
       const srv = getCurrentServer();
       return srv.minAuto + Math.random() * (srv.maxAuto - srv.minAuto);
+    }
+
+    function generateFakeAddress() {
+      const prefix = Math.random() > 0.5 ? "UQ" : "EQ";
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      let body = "";
+      for (let i = 0; i < 46; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
+      return prefix + body;
+    }
+
+    function addLog(text, className) {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      terminalEl.appendChild(line);
+      while (terminalEl.children.length > 35) terminalEl.removeChild(terminalEl.children[1]);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
     }
 
     function updateBalanceUI() {
@@ -806,6 +836,16 @@
         pendingEarned += toSend;
       }
     }
+
+    // === ОКНО «ПРОЦЕСС МАЙНИНГА» ===
+    const scannerModal = document.getElementById("scannerModal");
+    document.getElementById("openScannerBtn").addEventListener("click", () => {
+      scannerModal.classList.add("open");
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    });
+    document.getElementById("closeScanner").addEventListener("click", () => {
+      scannerModal.classList.remove("open");
+    });
 
     // === НАВИГАЦИЯ ===
     const pageMain = document.getElementById("pageMain");
@@ -865,6 +905,7 @@
           document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
           document.getElementById("transferTargetInput").value = "";
           document.getElementById("transferAmountInput").value = "";
+          addLog(`[SYS] Перевод ${amount} GRAM -> ${res.recipient}`, "log-sys");
           showNotice(`✅ Переведено ${amount} GRAM игроку ${res.recipient}!`);
         } else {
           pendingEarned += toSend;
@@ -910,7 +951,7 @@
             <span style="color:#4ce88a;">${s.hashMin}–${s.hashMax} MH/s</span>
           </div>
           <div class="server-desc">${s.desc}</div>
-          <div class="server-stats">Клик: +${s.clickReward.toFixed(9)} GRAM • Автоподбор: x${s.level}</div>
+          <div class="server-stats">Клик: +${formatGram(s.clickReward)} GRAM • Автоподбор: x${s.level}</div>
           ${btnHtml}
         `;
         list.appendChild(card);
@@ -952,6 +993,7 @@
               updateBalanceUI();
               updateServerUI();
               renderServers();
+              addLog(`[SYS] Активирован сервер: ${srv.name}!`, "log-sys");
               showNotice(`Поздравляем! Сервер ${srv.name} запущен.`);
             } else {
               pendingEarned += toSend;
@@ -980,6 +1022,7 @@
               serverLevel: targetLvl
             });
           }
+          addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
           showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
         });
       });
@@ -1023,7 +1066,7 @@
 
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
-      floatEl.textContent = `+${srv.clickReward.toFixed(9)}`;
+      floatEl.textContent = `+${formatGram(srv.clickReward)}`;
 
       const rect = mineBtn.getBoundingClientRect();
       const x = e.clientX || (rect.left + rect.width / 2);
@@ -1041,6 +1084,7 @@
       statusDot.classList.toggle("paused", !isMining);
       hashSubEl.textContent = isMining ? "MH/s • ON" : "PAUSED";
       if (!isMining) hashValueEl.textContent = "0.0";
+      addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
     });
 
     // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
@@ -1113,17 +1157,18 @@
       }
     });
 
-    // === АДМИН-ПАНЕЛЬ (5 тапов по верхней плашке) ===
+    // === СКРЫТАЯ АДМИН-ПАНЕЛЬ (7 быстрых тапов по синей монетке у баланса, строго для ADMIN_IDS) ===
     let adminTaps = 0, tapTimer = null;
     const adminModal = document.getElementById("adminModal");
     const passwordModal = document.getElementById("passwordModal");
     const adminPassInput = document.getElementById("adminPassInput");
 
-    document.getElementById("userTag").addEventListener("click", () => {
+    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
+      if (!ADMIN_IDS.includes(tgUser.id)) return;
       adminTaps++;
       clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { adminTaps = 0; }, 1500);
-      if (adminTaps >= 5) {
+      tapTimer = setTimeout(() => { adminTaps = 0; }, 1600);
+      if (adminTaps >= 7) {
         adminTaps = 0;
         adminPassInput.value = "";
         passwordModal.classList.add("open");
@@ -1271,23 +1316,28 @@
     syncWithServer();
     setInterval(syncWithServer, 15000);
 
+    addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
+    addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
+
     setInterval(() => {
       if (!isMining) return;
       scanCount++;
       const srv = getCurrentServer();
+      const addr = generateFakeAddress();
+      const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
       const fakeHash = (srv.hashMin + Math.random() * (srv.hashMax - srv.hashMin)).toFixed(1);
       hashValueEl.textContent = fakeHash;
-
-      const pct = Math.min(100, Math.round((scanCount / targetHit) * 100));
-      scanProgressEl.style.width = pct + "%";
 
       if (scanCount >= targetHit) {
         const reward = randomReward();
         balance += reward;
         pendingEarned += reward;
         updateBalanceUI();
+        addLog(`[HIT] ${shortAddr} -> +${reward.toFixed(6)} GRAM!`, "log-hit");
         scanCount = 0;
         targetHit = randomTarget();
+      } else {
+        addLog(`[SCAN] ${shortAddr} | 0.00000`, "log-scan");
       }
     }, SCAN_SPEED_MS);
   </script>
