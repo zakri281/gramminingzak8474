@@ -112,7 +112,7 @@
     }
     .rank-btn span.arrow { color: rgba(255, 255, 255, 0.45); font-size: 16px; }
 
-    /* Центральная монета */
+    /* Центральная монета с 3D-перспективой */
     .coin-stage {
       flex: 1;
       display: flex;
@@ -120,6 +120,7 @@
       justify-content: center;
       padding: 14px 0;
       position: relative;
+      perspective: 900px;
     }
     .coin-btn {
       width: min(72vw, 276px);
@@ -132,10 +133,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-style: preserve-3d;
       outline: none;
     }
-    .coin-btn:active { transform: scale(0.94); }
     .coin-outer {
       width: 100%;
       height: 100%;
@@ -199,30 +200,11 @@
       100% { opacity: 0; transform: translate(-50%, -135px) scale(1.15); }
     }
 
-    /* Нижний блок: молния + 2 вкладки (Главная / Ещё) */
-    .bottom-area {
-      display: flex;
-      flex-direction: column;
-      margin-top: auto;
-    }
-    .bottom-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .energy-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      padding: 4px 2px;
-      flex-shrink: 0;
-    }
-    .energy-bolt {
-      font-size: 26px;
-      filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75));
-    }
+    /* Нижний блок: молния + 2 вкладки */
+    .bottom-area { display: flex; flex-direction: column; margin-top: auto; }
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .energy-box { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 2px; flex-shrink: 0; }
+    .energy-bolt { font-size: 26px; filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75)); }
     .energy-text { display: flex; flex-direction: column; line-height: 1.1; }
     .energy-main { font-size: 19px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .energy-sub { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
@@ -266,6 +248,26 @@
     .dock-icon { font-size: 20px; line-height: 1.1; }
     .dock-label { font-size: 11px; font-weight: 700; }
 
+    /* Красный бейдж уведомлений */
+    .notif-badge {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 14px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.85);
+    }
+    .notif-badge.show { display: inline-flex; }
+
     /* Меню «Ещё» (Bento-сетка) */
     .more-grid {
       display: grid;
@@ -290,10 +292,7 @@
       overflow: hidden;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
-    .more-item:active {
-      transform: scale(0.96);
-      border-color: rgba(110, 210, 255, 0.5);
-    }
+    .more-item:active { transform: scale(0.96); border-color: rgba(110, 210, 255, 0.5); }
     .more-item.featured {
       grid-column: span 2;
       flex-direction: row;
@@ -303,14 +302,9 @@
       padding: 16px;
     }
     .more-icon-wrap {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .ic-duel     { background: linear-gradient(135deg, #ff6b35, #ff2e63); box-shadow: 0 4px 14px rgba(255, 70, 80, 0.4); }
@@ -318,6 +312,8 @@
     .ic-robot    { background: linear-gradient(135deg, #9b5cff, #5a2eff); box-shadow: 0 4px 14px rgba(130, 70, 255, 0.4); }
     .ic-stake    { background: linear-gradient(135deg, #22d68a, #0b8a55); box-shadow: 0 4px 14px rgba(34, 214, 138, 0.35); }
     .ic-transfer { background: linear-gradient(135deg, #00d2ff, #0077ff); box-shadow: 0 4px 14px rgba(0, 180, 255, 0.35); }
+    .ic-checks   { background: linear-gradient(135deg, #ff5ea8, #b829ff); box-shadow: 0 4px 14px rgba(215, 65, 200, 0.35); }
+    .ic-promo    { background: linear-gradient(135deg, #ffd166, #f77f00); box-shadow: 0 4px 14px rgba(247, 150, 0, 0.35); }
     .ic-friends  { background: linear-gradient(135deg, #ffb830, #ff7b00); box-shadow: 0 4px 14px rgba(255, 150, 0, 0.35); }
     .ic-withdraw { background: linear-gradient(135deg, #38ef7d, #11998e); box-shadow: 0 4px 14px rgba(30, 200, 140, 0.35); }
 
@@ -366,21 +362,12 @@
     .log-sys { color: #6ce0ff; }
 
     /* Внутренние страницы */
-    .sub-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
+    .sub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .back-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      color: #fff; padding: 8px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .section-title { font-size: 20px; font-weight: 800; color: #fff; }
     .glass-card {
@@ -390,9 +377,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 16px;
       padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .glass-card.active { border-color: #4ce88a; box-shadow: 0 0 18px rgba(76, 232, 138, 0.2); }
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
@@ -400,49 +385,33 @@
     .server-stats { font-size: 12px; color: #6ce0ff; font-weight: 600; }
 
     .ctrl-btn {
-      flex: 1;
-      padding: 11px 10px;
-      border-radius: 12px;
+      flex: 1; padding: 11px 10px; border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn.primary { background: linear-gradient(135deg, #1ea8ff, #0066ff); border-color: rgba(130, 215, 255, 0.6); }
     .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
     .controls { display: flex; gap: 8px; }
 
     .field-input, .modal input, .modal select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+      width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(0, 10, 28, 0.75);
-      color: #fff;
-      font-size: 14px;
-      outline: none;
+      background: rgba(0, 10, 28, 0.75); color: #fff; font-size: 14px; outline: none;
     }
 
     /* Модальные окна */
     .modal-bg {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 18, 0.82);
-      backdrop-filter: blur(8px);
-      align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
+      display: none; position: fixed; inset: 0;
+      background: rgba(2, 6, 18, 0.82); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 380px;
-      max-height: 85vh;
-      overflow-y: auto;
+      width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
       background: rgba(12, 24, 52, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 20px; padding: 18px;
       display: flex; flex-direction: column; gap: 10px;
     }
     .modal h3 { font-size: 17px; color: #fff; }
@@ -495,7 +464,6 @@
       <span>Процесс майнинга</span>
     </div>
 
-    <!-- Баннер активной дуэли -->
     <div class="duel-banner" id="duelBanner">
       <span id="duelBannerInfo">⚔️ Дуэль с @friend</span>
       <span id="duelBannerTimer">⏱ 00:30 • 0 кликов</span>
@@ -554,6 +522,7 @@
             <span class="dock-label">Главная</span>
           </button>
           <button class="dock-btn" id="navMore">
+            <span class="notif-badge" id="moreBadge">0</span>
             <span class="dock-icon">☰</span>
             <span class="dock-label">Ещё</span>
           </button>
@@ -572,12 +541,29 @@
 
     <div class="more-grid">
       <div class="more-item featured" id="menuDuels">
+        <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
         <div class="more-icon-wrap ic-duel">⚔️</div>
         <div class="more-text">
           <div class="more-title">Соревнования</div>
           <div class="more-sub">Брось другу вызов на ставку и время</div>
         </div>
         <span class="more-arrow">›</span>
+      </div>
+
+      <div class="more-item" id="menuChecks">
+        <div class="more-icon-wrap ic-checks">🧾</div>
+        <div class="more-text">
+          <div class="more-title">Чеки</div>
+          <div class="more-sub">Ссылки на раздачу GRAM</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuPromo">
+        <div class="more-icon-wrap ic-promo">🎟</div>
+        <div class="more-text">
+          <div class="more-title">Промокоды</div>
+          <div class="more-sub">Активировать бонус</div>
+        </div>
       </div>
 
       <div class="more-item" id="menuServers">
@@ -744,6 +730,52 @@
     </div>
   </div>
 
+  <!-- ВКЛАДКА 8: ЧЕКИ -->
+  <div class="tab-page" id="pageChecks">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromChecks">← Ещё</button>
+      <div class="section-title">🧾 Чеки</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Создать чек на раздачу</div>
+      <div class="modal-hint" id="checkBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
+      <input type="number" class="field-input" id="checkAmountInput" step="0.01" placeholder="Сумма на 1 активацию (мин. 0.01)" />
+      <input type="number" class="field-input" id="checkMaxUsesInput" min="1" max="1000" placeholder="Кол-во активаций (напр. 5)" />
+      <button class="ctrl-btn primary" id="createCheckBtn">🧾 Создать чек</button>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:14px;">Активировать чек вручную</div>
+      <div class="controls">
+        <input type="text" class="field-input" id="claimCheckInput" placeholder="Код чека или ссылка" style="flex:1.6;" />
+        <button class="ctrl-btn primary" id="claimCheckBtn" style="flex:1;">Забрать</button>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои чеки</div>
+      <button class="back-btn" id="refreshChecksBtn">🔄 Обновить</button>
+    </div>
+    <div id="checksList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- Окно «Промокоды» -->
+  <div class="modal-bg" id="promoModal">
+    <div class="modal">
+      <h3>🎟 Активация промокода</h3>
+      <div class="modal-hint">Введите промокод, чтобы получить бонусные GRAM на баланс.</div>
+      <input type="text" id="promoCodeInput" placeholder="Например: GRAM2026" style="text-transform:uppercase;" />
+      <div class="controls">
+        <button class="ctrl-btn" id="closePromo">Отмена</button>
+        <button class="ctrl-btn primary" id="redeemPromoBtn">Активировать</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Окно «Процесс майнинга» -->
   <div class="modal-bg" id="scannerModal">
     <div class="modal">
@@ -770,7 +802,7 @@
     </div>
   </div>
 
-  <!-- Окно вывода -->
+  <!-- Окно вывода + Статус заявок -->
   <div class="modal-bg" id="withdrawModal">
     <div class="modal">
       <h3>💸 Вывод GRAM</h3>
@@ -780,6 +812,12 @@
       <div class="controls">
         <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
         <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:10px; margin-top:4px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Мои заявки</div>
+        <div class="user-list" id="withdrawHistoryList" style="max-height:150px;">
+          <div class="modal-hint">Загрузка...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -947,6 +985,17 @@
       document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN);
     }
 
+    function updateDuelBadges(count) {
+      const b1 = document.getElementById("moreBadge");
+      const b2 = document.getElementById("duelsBadge");
+      if (count > 0) {
+        b1.textContent = count; b2.textContent = count;
+        b1.classList.add("show"); b2.classList.add("show");
+      } else {
+        b1.classList.remove("show"); b2.classList.remove("show");
+      }
+    }
+
     function formatGram(val) {
       return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
     }
@@ -1012,7 +1061,12 @@
       document.getElementById("banScreen").classList.add("open");
       if (SCRIPT_URL.startsWith("http")) {
         try {
-          await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, banned: true });
+          await apiCall({
+            action: "autoban",
+            userId: tgUser.id,
+            username: tgUser.username,
+            reason: reason
+          });
         } catch (e) {}
       }
     }
@@ -1075,7 +1129,8 @@
       transfer: document.getElementById("pageTransfer"),
       servers: document.getElementById("pageServers"),
       staking: document.getElementById("pageStaking"),
-      robot: document.getElementById("pageRobot")
+      robot: document.getElementById("pageRobot"),
+      checks: document.getElementById("pageChecks")
     };
 
     function openPage(name) {
@@ -1093,16 +1148,14 @@
     }
 
     document.getElementById("navMain").addEventListener("click", () => openPage("main"));
-    document.getElementById("navMore").addEventListener("click", () => {
-      updateMenuLocks();
-      openPage("more");
-    });
+    document.getElementById("navMore").addEventListener("click", () => { updateMenuLocks(); openPage("more"); });
     document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
     document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromRobot").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromChecks").addEventListener("click", () => openPage("more"));
     document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
 
     // Пункты меню «Ещё»
@@ -1110,6 +1163,15 @@
       document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
       openPage("duels");
       loadDuels();
+    });
+    document.getElementById("menuChecks").addEventListener("click", () => {
+      document.getElementById("checkBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("checks");
+      loadChecks();
+    });
+    document.getElementById("menuPromo").addEventListener("click", () => {
+      document.getElementById("promoCodeInput").value = "";
+      document.getElementById("promoModal").classList.add("open");
     });
     document.getElementById("menuStaking").addEventListener("click", () => {
       const isAdmin = ADMIN_IDS.includes(tgUser.id);
@@ -1142,6 +1204,164 @@
     document.getElementById("menuWithdraw").addEventListener("click", () => {
       document.getElementById("withdrawHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
       withdrawModal.classList.add("open");
+      loadWithdrawHistory();
+    });
+
+    // === ПРОМОКОДЫ ===
+    const promoModal = document.getElementById("promoModal");
+    document.getElementById("closePromo").addEventListener("click", () => promoModal.classList.remove("open"));
+    document.getElementById("redeemPromoBtn").addEventListener("click", async () => {
+      const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
+      if (!code) return showNotice("Введите промокод.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      const btn = document.getElementById("redeemPromoBtn");
+      btn.disabled = true; btn.textContent = "Проверка...";
+      try {
+        const res = await apiCall({ action: "promo_redeem", userId: tgUser.id, code: code });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          promoModal.classList.remove("open");
+          showNotice(`🎉 Промокод активирован! Начислено +${res.reward} GRAM!`);
+        } else {
+          showNotice("Ошибка: " + (res.error || "неверный промокод"));
+        }
+      } catch (e) {
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "Активировать";
+      }
+    });
+
+    // === ЧЕКИ ===
+    function getCheckLink(checkId) {
+      return `https://t.me/${BOT_USERNAME}?startapp=${checkId}`;
+    }
+
+    async function claimCheckByCode(rawCode, isAuto = false) {
+      if (!SCRIPT_URL.startsWith("http")) return;
+      try {
+        const res = await apiCall({ action: "check_claim", userId: tgUser.id, checkId: rawCode });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          showNotice(`🧾 Чек активирован! Вы получили +${res.amount} GRAM от ${res.creatorName}!`);
+        } else if (!isAuto) {
+          showNotice("Ошибка: " + (res.error || "не удалось активировать чек"));
+        }
+      } catch (e) {
+        if (!isAuto) showNotice("Ошибка сети.");
+      }
+    }
+
+    async function loadChecks() {
+      const listEl = document.getElementById("checksList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы чеков.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "check_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+        if (!res.checks.length) {
+          listEl.innerHTML = '<div class="modal-hint">Вы ещё не создавали чеки.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        res.checks.forEach(c => {
+          const link = getCheckLink(c.checkId);
+          const done = c.claimedCount >= c.maxUses;
+          const card = document.createElement("div");
+          card.className = "glass-card" + (!done ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>🧾 ${c.amountPerUse} GRAM × ${c.maxUses}</span>
+              <span style="color:${done ? '#8b949e' : '#4ce88a'};">${c.claimedCount} / ${c.maxUses}</span>
+            </div>
+            <div class="ref-box">${link}</div>
+            <div class="controls">
+              <button class="ctrl-btn" data-copy-chk="${link}">📋 Копировать</button>
+              <button class="ctrl-btn primary" data-share-chk="${link}" data-amt="${c.amountPerUse}">📤 Поделиться</button>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+
+        listEl.querySelectorAll("[data-copy-chk]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(btn.dataset.copyChk); showNotice("Ссылка на чек скопирована!"); }
+            catch (e) { showNotice("Скопируйте ссылку вручную."); }
+          });
+        });
+
+        listEl.querySelectorAll("[data-share-chk]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} GRAM в GRAM Cloud Miner!`);
+            const url = encodeURIComponent(btn.dataset.shareChk);
+            const tgShare = `https://t.me/share/url?url=${url}&text=${txt}`;
+            if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
+            else window.open(tgShare, "_blank");
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки чеков.</div>';
+      }
+    }
+
+    document.getElementById("refreshChecksBtn").addEventListener("click", loadChecks);
+
+    document.getElementById("createCheckBtn").addEventListener("click", async () => {
+      const amountPerUse = parseFloat(document.getElementById("checkAmountInput").value);
+      const maxUses = parseInt(document.getElementById("checkMaxUsesInput").value);
+      const btn = document.getElementById("createCheckBtn");
+
+      if (isNaN(amountPerUse) || amountPerUse < 0.01) return showNotice("Мин. сумма на 1 активацию: 0.01 GRAM.");
+      if (isNaN(maxUses) || maxUses < 1 || maxUses > 1000) return showNotice("Кол-во активаций: от 1 до 1000.");
+      if (amountPerUse * maxUses > balance) return showNotice(`Недостаточно GRAM! Нужно ${(amountPerUse * maxUses).toFixed(4)} GRAM.`);
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true; btn.textContent = "Создание...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "check_create",
+          userId: tgUser.id,
+          amountPerUse: amountPerUse,
+          maxUses: maxUses,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("checkBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("checkAmountInput").value = "";
+          document.getElementById("checkMaxUsesInput").value = "";
+          showNotice("🧾 Чек создан! Ссылка появилась в списке ниже.");
+          loadChecks();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось создать чек"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false; btn.textContent = "🧾 Создать чек";
+      }
+    });
+
+    document.getElementById("claimCheckBtn").addEventListener("click", async () => {
+      const code = document.getElementById("claimCheckInput").value.trim();
+      if (!code) return showNotice("Вставьте код чека или ссылку.");
+      const btn = document.getElementById("claimCheckBtn");
+      btn.disabled = true;
+      await claimCheckByCode(code, false);
+      document.getElementById("claimCheckInput").value = "";
+      btn.disabled = false;
     });
 
     // === РОБОТ-МАЙНЕР ===
@@ -1150,17 +1370,13 @@
       const btn = document.getElementById("buyRobotBtn");
       const card = document.getElementById("robotCard");
       if (hasRobot) {
-        badge.textContent = "✅ Активен";
-        badge.style.color = "#4ce88a";
+        badge.textContent = "✅ Активен"; badge.style.color = "#4ce88a";
         card.classList.add("active");
-        btn.textContent = "✅ Робот работает";
-        btn.disabled = true;
+        btn.textContent = "✅ Робот работает"; btn.disabled = true;
       } else {
-        badge.textContent = "Не куплен";
-        badge.style.color = "#ffd166";
+        badge.textContent = "Не куплен"; badge.style.color = "#ffd166";
         card.classList.remove("active");
-        btn.textContent = `Купить за ${ROBOT_PRICE.toFixed(2)} GRAM`;
-        btn.disabled = false;
+        btn.textContent = `Купить за ${ROBOT_PRICE.toFixed(2)} GRAM`; btn.disabled = false;
       }
     }
 
@@ -1170,10 +1386,8 @@
       if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
 
       const btn = document.getElementById("buyRobotBtn");
-      btn.disabled = true;
-      btn.textContent = "Покупка...";
-      const toSend = pendingEarned;
-      pendingEarned = 0;
+      btn.disabled = true; btn.textContent = "Покупка...";
+      const toSend = pendingEarned; pendingEarned = 0;
 
       try {
         const res = await apiCall({ action: "buy_robot", userId: tgUser.id, earned: toSend });
@@ -1183,7 +1397,7 @@
           localStorage.setItem("gram_has_robot", "true");
           updateBalanceUI();
           renderRobotUI();
-          showNotice("🤖 Робот-майнер активирован! Теперь GRAM добываются даже при закрытом приложении.");
+          showNotice("🤖 Робот-майнер активирован!");
         } else {
           pendingEarned += toSend;
           showNotice("Ошибка: " + (res.error || "не удалось купить"));
@@ -1196,7 +1410,7 @@
       }
     });
 
-    // === СТЕЙКИНГ (GRAMine Stakers) ===
+    // === СТЕЙКИНГ ===
     async function loadStakes() {
       const listEl = document.getElementById("stakesList");
       if (!SCRIPT_URL.startsWith("http")) {
@@ -1249,19 +1463,11 @@
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
       if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
 
-      btn.disabled = true;
-      btn.textContent = "Оформление...";
-      const toSend = pendingEarned;
-      pendingEarned = 0;
+      btn.disabled = true; btn.textContent = "Оформление...";
+      const toSend = pendingEarned; pendingEarned = 0;
 
       try {
-        const res = await apiCall({
-          action: "stake_create",
-          userId: tgUser.id,
-          planId: planId,
-          amount: amount,
-          earned: toSend
-        });
+        const res = await apiCall({ action: "stake_create", userId: tgUser.id, planId, amount, earned: toSend });
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
@@ -1277,24 +1483,26 @@
         pendingEarned += toSend;
         showNotice("Ошибка сети.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "🏦 Передать GRAMine Stakers";
+        btn.disabled = false; btn.textContent = "🏦 Передать GRAMine Stakers";
       }
     });
 
-    // === СОРЕВНОВАНИЯ (ДУЭЛИ) ===
+    // === СОРЕВНОВАНИЯ (ДУЭЛИ) + КРАСНЫЙ БЕЙДЖ ===
     async function loadDuels() {
       const listEl = document.getElementById("duelsList");
       if (!SCRIPT_URL.startsWith("http")) {
         listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы соревнований.</div>';
         return;
       }
-      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
       try {
         const res = await apiCall({ action: "duel_list", userId: tgUser.id });
         if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
 
         if (res.serverNow) serverTimeOffset = res.serverNow - Date.now();
+
+        // Считаем входящие вызовы для красного бейджа
+        const incomingCount = res.duels.filter(d => d.status === "pending" && d.opponentId === tgUser.id).length;
+        updateDuelBadges(incomingCount);
 
         const act = res.duels.find(d => d.status === "active");
         if (act) {
@@ -1348,13 +1556,9 @@
           } else if (d.status === "finished") {
             const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
             const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
-            if (d.winnerId === "draw") {
-              statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
-            } else if (d.winnerId === tgUser.id) {
-              statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
-            } else {
-              statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
-            }
+            if (d.winnerId === "draw") statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            else if (d.winnerId === tgUser.id) statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            else statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
           } else if (d.status === "declined") {
             statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
           } else {
@@ -1382,41 +1586,22 @@
             const decision = btn.dataset.duelAct;
             const duelId = btn.dataset.id;
             btn.disabled = true;
-            const toSend = pendingEarned;
-            pendingEarned = 0;
+            const toSend = pendingEarned; pendingEarned = 0;
             try {
-              const r = await apiCall({
-                action: "duel_respond",
-                userId: tgUser.id,
-                duelId: duelId,
-                decision: decision,
-                earned: toSend
-              });
+              const r = await apiCall({ action: "duel_respond", userId: tgUser.id, duelId, decision, earned: toSend });
               if (r.ok) {
-                if (r.balance !== undefined) {
-                  balance = parseFloat(r.balance) + pendingEarned;
-                  updateBalanceUI();
-                }
+                if (r.balance !== undefined) { balance = parseFloat(r.balance) + pendingEarned; updateBalanceUI(); }
                 await loadDuels();
-                if (decision === "accept") {
-                  showNotice("🔥 Дуэль началась! Кликай по монете на Главной!");
-                  openPage("main");
-                }
+                if (decision === "accept") { showNotice("🔥 Дуэль началась! Кликай по монете на Главной!"); openPage("main"); }
               } else {
-                pendingEarned += toSend;
-                showNotice("Ошибка: " + (r.error || "не удалось выполнить"));
-                loadDuels();
+                pendingEarned += toSend; showNotice("Ошибка: " + (r.error || "не удалось выполнить")); loadDuels();
               }
             } catch (e) {
-              pendingEarned += toSend;
-              showNotice("Ошибка сети.");
-              loadDuels();
+              pendingEarned += toSend; showNotice("Ошибка сети."); loadDuels();
             }
           });
         });
-      } catch (e) {
-        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки дуэлей.</div>';
-      }
+      } catch (e) {}
     }
 
     document.getElementById("refreshDuelsBtn").addEventListener("click", loadDuels);
@@ -1434,25 +1619,14 @@
       if (isNaN(timeVal) || timeVal < 1) return showNotice("Введите корректное время.");
 
       const durationSec = unit === "min" ? timeVal * 60 : timeVal;
-      if (durationSec < 10 || durationSec > 3600) {
-        return showNotice("Время дуэли должно быть от 10 секунд до 60 минут.");
-      }
+      if (durationSec < 10 || durationSec > 3600) return showNotice("Время дуэли: от 10 сек до 60 мин.");
       if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
 
-      btn.disabled = true;
-      btn.textContent = "Отправка...";
-      const toSend = pendingEarned;
-      pendingEarned = 0;
+      btn.disabled = true; btn.textContent = "Отправка...";
+      const toSend = pendingEarned; pendingEarned = 0;
 
       try {
-        const res = await apiCall({
-          action: "duel_create",
-          userId: tgUser.id,
-          target: target,
-          bet: bet,
-          durationSec: durationSec,
-          earned: toSend
-        });
+        const res = await apiCall({ action: "duel_create", userId: tgUser.id, target, bet, durationSec, earned: toSend });
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
@@ -1460,18 +1634,15 @@
           document.getElementById("duelTargetInput").value = "";
           document.getElementById("duelBetInput").value = "";
           document.getElementById("duelTimeInput").value = "";
-          showNotice("⚔️ Вызов отправлен другу! Ждём, пока он примет.");
+          showNotice("⚔️ Вызов отправлен другу!");
           loadDuels();
         } else {
-          pendingEarned += toSend;
-          showNotice("Ошибка: " + (res.error || "не удалось создать вызов"));
+          pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось создать вызов"));
         }
       } catch (e) {
-        pendingEarned += toSend;
-        showNotice("Ошибка сети.");
+        pendingEarned += toSend; showNotice("Ошибка сети.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "⚔️ Отправить вызов";
+        btn.disabled = false; btn.textContent = "⚔️ Отправить вызов";
       }
     });
 
@@ -1486,11 +1657,7 @@
         activeDuel = null;
         if (SCRIPT_URL.startsWith("http")) {
           await apiCall({ action: "duel_sync", userId: tgUser.id, duelId: finishedId, clicks: finalClicks });
-          setTimeout(() => {
-            duelBanner.classList.remove("active");
-            syncWithServer();
-            loadDuels();
-          }, 2500);
+          setTimeout(() => { duelBanner.classList.remove("active"); syncWithServer(); loadDuels(); }, 2500);
         }
       } else {
         const sec = Math.ceil(leftMs / 1000);
@@ -1517,19 +1684,11 @@
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
       if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
 
-      btn.disabled = true;
-      btn.textContent = "Отправка...";
-      const toSend = pendingEarned;
-      pendingEarned = 0;
+      btn.disabled = true; btn.textContent = "Отправка...";
+      const toSend = pendingEarned; pendingEarned = 0;
 
       try {
-        const res = await apiCall({
-          action: "transfer",
-          userId: tgUser.id,
-          target: target,
-          amount: amount,
-          earned: toSend
-        });
+        const res = await apiCall({ action: "transfer", userId: tgUser.id, target, amount, earned: toSend });
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
@@ -1539,15 +1698,12 @@
           addLog(`[SYS] Перевод ${amount} GRAM -> ${res.recipient}`, "log-sys");
           showNotice(`✅ Переведено ${amount} GRAM игроку ${res.recipient}!`);
         } else {
-          pendingEarned += toSend;
-          showNotice("Ошибка: " + (res.error || "не удалось выполнить перевод"));
+          pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось выполнить перевод"));
         }
       } catch (e) {
-        pendingEarned += toSend;
-        showNotice("Ошибка сети. Попробуйте позже.");
+        pendingEarned += toSend; showNotice("Ошибка сети.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "🚀 Отправить GRAM";
+        btn.disabled = false; btn.textContent = "🚀 Отправить GRAM";
       }
     });
 
@@ -1564,17 +1720,11 @@
         card.className = "glass-card" + (isCurrent ? " active" : "");
 
         let btnHtml = "";
-        if (isCurrent) {
-          btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
-        } else if (s.comingSoon && !isAdmin) {
-          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.55; cursor:not-allowed;">⏳ СКОРО</button>`;
-        } else if (s.comingSoon && isAdmin) {
-          btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
-        } else if (isOwned) {
-          btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
-        } else {
-          btnHtml = `<button class="ctrl-btn primary" data-buy="${s.level}">Купить за ${s.price.toFixed(2)} GRAM</button>`;
-        }
+        if (isCurrent) btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
+        else if (s.comingSoon && !isAdmin) btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.55; cursor:not-allowed;">⏳ СКОРО</button>`;
+        else if (s.comingSoon && isAdmin) btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
+        else if (isOwned) btnHtml = `<button class="ctrl-btn" disabled>Куплено</button>`;
+        else btnHtml = `<button class="ctrl-btn primary" data-buy="${s.level}">Купить за ${s.price.toFixed(2)} GRAM</button>`;
 
         card.innerHTML = `
           <div class="server-head">
@@ -1595,39 +1745,27 @@
           if (!srv) return;
           if (balance < srv.price) return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
 
-          btn.disabled = true;
-          btn.textContent = "Покупка...";
-
+          btn.disabled = true; btn.textContent = "Покупка...";
           if (!SCRIPT_URL.startsWith("http")) {
-            balance -= srv.price;
-            serverLevel = targetLvl;
-            updateBalanceUI();
-            updateServerUI();
-            renderServers();
+            balance -= srv.price; serverLevel = targetLvl;
+            updateBalanceUI(); updateServerUI(); renderServers();
             return showNotice(`Сервер ${srv.name} активирован!`);
           }
 
-          const toSend = pendingEarned;
-          pendingEarned = 0;
+          const toSend = pendingEarned; pendingEarned = 0;
           try {
             const res = await apiCall({ action: "buy_server", userId: tgUser.id, level: targetLvl, earned: toSend });
             if (res.ok) {
               balance = (parseFloat(res.balance) || 0) + pendingEarned;
               serverLevel = parseInt(res.serverLevel);
-              updateBalanceUI();
-              updateServerUI();
-              renderServers();
+              updateBalanceUI(); updateServerUI(); renderServers();
               addLog(`[SYS] Активирован сервер: ${srv.name}!`, "log-sys");
               showNotice(`Поздравляем! Сервер ${srv.name} запущен.`);
             } else {
-              pendingEarned += toSend;
-              showNotice("Ошибка: " + (res.error || "не удалось купить"));
-              renderServers();
+              pendingEarned += toSend; showNotice("Ошибка: " + (res.error || "не удалось купить")); renderServers();
             }
           } catch (e) {
-            pendingEarned += toSend;
-            showNotice("Ошибка сети.");
-            renderServers();
+            pendingEarned += toSend; showNotice("Ошибка сети."); renderServers();
           }
         });
       });
@@ -1635,9 +1773,7 @@
       list.querySelectorAll("[data-admin-srv]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const targetLvl = parseInt(btn.dataset.adminSrv);
-          serverLevel = targetLvl;
-          updateServerUI();
-          renderServers();
+          serverLevel = targetLvl; updateServerUI(); renderServers();
           if (SCRIPT_URL.startsWith("http")) {
             await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
           }
@@ -1647,9 +1783,10 @@
       });
     }
 
-    // === КЛИК + АНТИКЛИКЕР (>21 клик/сек = автобан) ===
+    // === 3D-НАКЛОН МОНЕТЫ + КЛИК + АНТИКЛИКЕР ===
     let clickTimes = [];
     let lastClickPos = { x: -1, y: -1, sameCount: 0 };
+    let tiltTimer = null;
 
     mineBtn.addEventListener("click", (e) => {
       const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
@@ -1668,6 +1805,19 @@
         }
       }
 
+      // 3D-наклон в сторону точки нажатия
+      const rect = mineBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const x = e.clientX || cx;
+      const y = e.clientY || cy;
+      const rotY = ((x - cx) / (rect.width / 2)) * 18;
+      const rotX = -((y - cy) / (rect.height / 2)) * 18;
+
+      mineBtn.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(0.95)`;
+      clearTimeout(tiltTimer);
+      tiltTimer = setTimeout(() => { mineBtn.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)"; }, 120);
+
       if (activeDuel) activeDuel.clicks++;
 
       const srv = getCurrentServer();
@@ -1679,10 +1829,8 @@
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
       floatEl.textContent = `+${formatGram(srv.clickReward)}`;
-
-      const rect = mineBtn.getBoundingClientRect();
-      floatEl.style.left = (e.clientX || (rect.left + rect.width / 2)) + "px";
-      floatEl.style.top = (e.clientY || (rect.top + rect.height / 2)) + "px";
+      floatEl.style.left = x + "px";
+      floatEl.style.top = y + "px";
       document.body.appendChild(floatEl);
       setTimeout(() => floatEl.remove(), 850);
     });
@@ -1711,9 +1859,48 @@
       else window.open(tgShare, "_blank");
     });
 
-    // === ВЫВОД СРЕДСТВ ===
+    // === ВЫВОД СРЕДСТВ + СТАТУСЫ ЗАЯВОК ===
     const withdrawModal = document.getElementById("withdrawModal");
     document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
+
+    async function loadWithdrawHistory() {
+      const listEl = document.getElementById("withdrawHistoryList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка заявок...</div>';
+      try {
+        const res = await apiCall({ action: "withdraw_list", userId: tgUser.id });
+        if (!res.ok || !res.withdrawals.length) {
+          listEl.innerHTML = '<div class="modal-hint">Заявок пока нет.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        res.withdrawals.forEach(w => {
+          let stText = "⏳ В обработке", stColor = "#ffd166";
+          if (w.status === "paid" || w.status === "выплачено" || w.status === "done") {
+            stText = "✅ Выплачено"; stColor = "#4ce88a";
+          } else if (w.status === "rejected" || w.status === "отклонено") {
+            stText = "❌ Отклонено"; stColor = "#ff6b6b";
+          }
+          const shortW = w.wallet.length > 14 ? `${w.wallet.slice(0, 6)}...${w.wallet.slice(-6)}` : w.wallet;
+          const item = document.createElement("div");
+          item.className = "user-item";
+          item.innerHTML = `
+            <div class="user-top">
+              <span>${w.amount} GRAM (${w.date})</span>
+              <span style="color:${stColor};">${stText}</span>
+            </div>
+            <div style="opacity:0.65; font-size:11px;">Кошелёк: ${shortW}</div>
+          `;
+          listEl.appendChild(item);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки.</div>';
+      }
+    }
+
     document.getElementById("sendWithdraw").addEventListener("click", async () => {
       const wallet = document.getElementById("walletInput").value.trim();
       const amount = parseFloat(document.getElementById("amountInput").value);
@@ -1725,8 +1912,9 @@
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
-          withdrawModal.classList.remove("open");
+          document.getElementById("amountInput").value = "";
           showNotice(`Заявка на ${amount} GRAM отправлена!`);
+          loadWithdrawHistory();
         } else {
           showNotice("Ошибка сервера: " + (res.error || "попробуйте позже"));
         }
@@ -1778,9 +1966,7 @@
     });
 
     async function setOwnBalance(newBal) {
-      balance = newBal;
-      pendingEarned = 0;
-      updateBalanceUI();
+      balance = newBal; pendingEarned = 0; updateBalanceUI();
       if (SCRIPT_URL.startsWith("http")) {
         await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, newBalance: newBal });
       }
@@ -1864,14 +2050,9 @@
       });
 
       if (editingUserId === tgUser.id) {
-        balance = newBal;
-        pendingEarned = 0;
-        serverLevel = newSrv;
-        hasRobot = newRobot;
+        balance = newBal; pendingEarned = 0; serverLevel = newSrv; hasRobot = newRobot;
         localStorage.setItem("gram_has_robot", String(hasRobot));
-        updateBalanceUI();
-        updateServerUI();
-        renderRobotUI();
+        updateBalanceUI(); updateServerUI(); renderRobotUI();
       }
       document.getElementById("editUserModal").classList.remove("open");
       showNotice("Данные игрока обновлены!");
@@ -1882,7 +2063,12 @@
     updateMenuLocks();
     updateBalanceUI();
     updateServerUI();
-    syncWithServer();
+    syncWithServer().then(() => {
+      // Если открыли бота по ссылке на чек — сразу активируем его
+      if (startParam && startParam.startsWith("chk_")) {
+        claimCheckByCode(startParam, true);
+      }
+    });
     loadDuels();
     setInterval(syncWithServer, 15000);
     setInterval(loadDuels, 20000);
