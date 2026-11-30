@@ -22,7 +22,6 @@
       user-select: none;
     }
 
-    /* Страницы */
     .tab-page { display: none; flex-direction: column; flex: 1; }
     .tab-page.active { display: flex; }
 
@@ -43,7 +42,7 @@
       font-weight: 700;
       color: #fff;
       cursor: pointer;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
     .top-pill:active { background: rgba(255, 255, 255, 0.14); }
     .status-dot {
@@ -54,6 +53,22 @@
     }
     .status-dot.paused { background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; animation: none; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Баннер активной дуэли на Главной */
+    .duel-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 110, 40, 0.25), rgba(255, 45, 85, 0.28));
+      border: 1px solid rgba(255, 120, 80, 0.65);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(255, 80, 50, 0.25);
+    }
+    .duel-banner.active { display: flex; }
 
     /* Баланс и ранг */
     .balance-block {
@@ -97,13 +112,13 @@
     }
     .rank-btn span.arrow { color: rgba(255, 255, 255, 0.45); font-size: 16px; }
 
-    /* Центральная монета-кнопка */
+    /* Центральная монета */
     .coin-stage {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px 0;
+      padding: 14px 0;
       position: relative;
     }
     .coin-btn {
@@ -134,7 +149,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
     .coin-inner {
       width: 100%;
@@ -168,7 +182,6 @@
       z-index: 2;
     }
 
-    /* Всплывающий текст при тапе */
     .float-text {
       position: fixed;
       pointer-events: none;
@@ -186,7 +199,7 @@
       100% { opacity: 0; transform: translate(-50%, -135px) scale(1.15); }
     }
 
-    /* Нижний блок: молния + стеклянный док */
+    /* Нижний блок: молния + 2 вкладки (Главная / Ещё) */
     .bottom-area {
       display: flex;
       flex-direction: column;
@@ -196,7 +209,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .energy-box {
       display: flex;
@@ -210,18 +223,13 @@
       font-size: 26px;
       filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75));
     }
-    .energy-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
+    .energy-text { display: flex; flex-direction: column; line-height: 1.1; }
     .energy-main { font-size: 19px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .energy-sub { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
 
-    /* Стеклянный док */
     .glass-dock {
       flex: 1;
-      max-width: 260px;
+      max-width: 210px;
       background: rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -235,7 +243,7 @@
       flex: 1;
       background: transparent;
       border: none;
-      color: #fff;
+      color: rgba(255, 255, 255, 0.78);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -245,6 +253,7 @@
       position: relative;
       padding: 2px 0;
     }
+    .dock-btn.active { color: #ffffff; }
     .dock-btn + .dock-btn::before {
       content: "";
       position: absolute;
@@ -255,9 +264,34 @@
       background: rgba(255, 255, 255, 0.24);
     }
     .dock-icon { font-size: 20px; line-height: 1.1; }
-    .dock-label { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
+    .dock-label { font-size: 11px; font-weight: 700; }
 
-    /* Терминал внутри окна «Процесс майнинга» */
+    /* Меню «Ещё» */
+    .more-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .more-item {
+      background: rgba(12, 24, 52, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #fff;
+    }
+    .more-item:active { background: rgba(255, 255, 255, 0.14); }
+    .more-left { display: flex; align-items: center; gap: 12px; }
+    .more-icon { font-size: 24px; }
+    .more-title { font-size: 15px; font-weight: 700; }
+    .more-sub { font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; }
+
+    /* Терминал */
     .terminal {
       background: rgba(2, 7, 18, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -273,17 +307,14 @@
       gap: 2px;
     }
     .terminal-title {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.45);
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 4px;
+      font-size: 10px; color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 4px;
     }
     .log-scan { color: rgba(255, 255, 255, 0.58); }
     .log-hit { color: #4ce88a; font-weight: 700; }
     .log-sys { color: #6ce0ff; }
 
-    /* Внутренние страницы (Серверы, Переводы) */
+    /* Внутренние страницы */
     .sub-header {
       display: flex;
       align-items: center;
@@ -312,10 +343,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .glass-card.active {
-      border-color: #4ce88a;
-      box-shadow: 0 0 18px rgba(76, 232, 138, 0.2);
-    }
+    .glass-card.active { border-color: #4ce88a; box-shadow: 0 0 18px rgba(76, 232, 138, 0.2); }
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
     .server-desc { font-size: 12px; color: rgba(255, 255, 255, 0.72); font-style: italic; line-height: 1.4; }
     .server-stats { font-size: 12px; color: #6ce0ff; font-weight: 600; }
@@ -331,14 +359,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .ctrl-btn.primary {
-      background: linear-gradient(135deg, #1ea8ff, #0066ff);
-      border-color: rgba(130, 215, 255, 0.6);
-    }
-    .ctrl-btn.danger {
-      background: rgba(235, 55, 55, 0.85);
-      border-color: rgba(255, 120, 120, 0.6);
-    }
+    .ctrl-btn.primary { background: linear-gradient(135deg, #1ea8ff, #0066ff); border-color: rgba(130, 215, 255, 0.6); }
+    .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
     .controls { display: flex; gap: 8px; }
 
     .field-input, .modal input, .modal select {
@@ -422,6 +444,12 @@
       <span>Процесс майнинга</span>
     </div>
 
+    <!-- Баннер активной дуэли -->
+    <div class="duel-banner" id="duelBanner">
+      <span id="duelBannerInfo">⚔️ Дуэль с @friend</span>
+      <span id="duelBannerTimer">⏱ 00:30 • 0 кликов</span>
+    </div>
+
     <div class="balance-block">
       <div class="balance-row">
         <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
@@ -470,31 +498,132 @@
         </div>
 
         <div class="glass-dock">
-          <button class="dock-btn" id="refBtn">
-            <span class="dock-icon">🧸</span>
-            <span class="dock-label">Друзья</span>
+          <button class="dock-btn active" id="navMain">
+            <span class="dock-icon">⛏</span>
+            <span class="dock-label">Главная</span>
           </button>
-          <button class="dock-btn" id="navTransfer">
-            <span class="dock-icon">🔁</span>
-            <span class="dock-label">Перевод</span>
-          </button>
-          <button class="dock-btn" id="navServers">
-            <span class="dock-icon">🚀</span>
-            <span class="dock-label">Серверы</span>
-          </button>
-          <button class="dock-btn" id="withdrawBtn">
-            <span class="dock-icon">💸</span>
-            <span class="dock-label">Вывод</span>
+          <button class="dock-btn" id="navMore">
+            <span class="dock-icon">☰</span>
+            <span class="dock-label">Ещё</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: ПЕРЕВОДЫ -->
+  <!-- ВКЛАДКА 2: ЕЩЁ -->
+  <div class="tab-page" id="pageMore">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromMore">← Главная</button>
+      <div class="section-title">☰ Ещё</div>
+      <div style="width:82px;"></div>
+    </div>
+
+    <div class="more-grid">
+      <div class="more-item" id="menuDuels">
+        <div class="more-left">
+          <span class="more-icon">⚔️</span>
+          <div>
+            <div class="more-title">Соревнования</div>
+            <div class="more-sub">Брось другу вызов на ставку и время</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuStaking">
+        <div class="more-left">
+          <span class="more-icon">🏦</span>
+          <div>
+            <div class="more-title">Стейкинг</div>
+            <div class="more-sub">Вклады в GRAMine Stakers под процент</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuServers">
+        <div class="more-left">
+          <span class="more-icon">🚀</span>
+          <div>
+            <div class="more-title">Серверы</div>
+            <div class="more-sub">Прокачка железа и скорости добычи</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuTransfer">
+        <div class="more-left">
+          <span class="more-icon">🔁</span>
+          <div>
+            <div class="more-title">Переводы</div>
+            <div class="more-sub">Отправить GRAM другому игроку</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuFriends">
+        <div class="more-left">
+          <span class="more-icon">🧸</span>
+          <div>
+            <div class="more-title">Друзья</div>
+            <div class="more-sub">+0.1 GRAM за каждого приглашённого</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuWithdraw">
+        <div class="more-left">
+          <span class="more-icon">💸</span>
+          <div>
+            <div class="more-title">Вывод GRAM</div>
+            <div class="more-sub">Заявка на TON-кошелёк (от 10 GRAM)</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: СОРЕВНОВАНИЯ -->
+  <div class="tab-page" id="pageDuels">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromDuels">← Ещё</button>
+      <div class="section-title">⚔️ Соревнования</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Бросить вызов другу</div>
+      <div class="modal-hint" id="duelBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
+      <input type="text" class="field-input" id="duelTargetInput" placeholder="ID или @username друга" />
+      <input type="number" class="field-input" id="duelBetInput" step="0.01" placeholder="Ставка (мин. 0.01 GRAM)" />
+      <div class="controls">
+        <input type="number" class="field-input" id="duelTimeInput" min="1" placeholder="Время (напр. 30)" style="flex:1.4;" />
+        <select class="field-input" id="duelUnitSelect" style="flex:1;">
+          <option value="sec">Секунд</option>
+          <option value="min">Минут</option>
+        </select>
+      </div>
+      <button class="ctrl-btn primary" id="createDuelBtn">⚔️ Отправить вызов</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои дуэли</div>
+      <button class="back-btn" id="refreshDuelsBtn">🔄 Обновить</button>
+    </div>
+    <div id="duelsList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка дуэлей...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ПЕРЕВОДЫ -->
   <div class="tab-page" id="pageTransfer">
     <div class="sub-header">
-      <button class="back-btn" id="backFromTransfer">← Назад</button>
+      <button class="back-btn" id="backFromTransfer">← Ещё</button>
       <div class="section-title">🔁 Переводы</div>
       <div style="width:68px;"></div>
     </div>
@@ -507,10 +636,10 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: СЕРВЕРЫ -->
+  <!-- ВКЛАДКА 5: СЕРВЕРЫ -->
   <div class="tab-page" id="pageServers">
     <div class="sub-header">
-      <button class="back-btn" id="backFromServers">← Назад</button>
+      <button class="back-btn" id="backFromServers">← Ещё</button>
       <div class="section-title">🚀 Серверы</div>
       <div style="width:68px;"></div>
     </div>
@@ -518,7 +647,38 @@
     <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
-  <!-- Окно «Процесс майнинга» (перебор адресов) -->
+  <!-- ВКЛАДКА 6: СТЕЙКИНГ -->
+  <div class="tab-page" id="pageStaking">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromStaking">← Ещё</button>
+      <div class="section-title">🏦 Стейкинг</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">GRAMine Stakers</div>
+      <div class="modal-hint">Передай GRAM команде на выбранный срок — по истечении времени монеты вернутся на баланс с процентом.</div>
+      <div class="modal-hint" id="stakeBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
+      <select class="field-input" id="stakePlanSelect">
+        <option value="1h">1 час — +2%</option>
+        <option value="24h">24 часа — +10%</option>
+        <option value="3d">3 дня — +35%</option>
+        <option value="7d">7 дней — +85%</option>
+      </select>
+      <input type="number" class="field-input" id="stakeAmountInput" step="0.1" placeholder="Сумма вклада (мин. 0.1 GRAM)" />
+      <button class="ctrl-btn primary" id="createStakeBtn">🏦 Передать GRAMine Stakers</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои вклады</div>
+      <button class="back-btn" id="refreshStakesBtn">🔄 Обновить</button>
+    </div>
+    <div id="stakesList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- Окно «Процесс майнинга» -->
   <div class="modal-bg" id="scannerModal">
     <div class="modal">
       <h3>⚡ Процесс майнинга</h3>
@@ -533,12 +693,8 @@
   <div class="modal-bg" id="refModal">
     <div class="modal">
       <h3>🧸 Приглашай друзей</h3>
-      <div class="modal-hint">
-        Получай <b>+0.1 GRAM</b> за каждого нового друга, который запустит майнер по твоей ссылке.
-      </div>
-      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">
-        Приглашено: 0 чел. • Заработано: 0.0 GRAM
-      </div>
+      <div class="modal-hint">Получай <b>+0.1 GRAM</b> за каждого нового друга, который запустит майнер по твоей ссылке.</div>
+      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 GRAM</div>
       <div class="ref-box" id="refLinkBox">https://t.me/...</div>
       <div class="controls">
         <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
@@ -629,13 +785,14 @@
     const BOT_USERNAME = "gramine9484bot";
     const ADMIN_PASSWORD = "23546";
 
-    // Поменяй false на true, чтобы открыть вкладку «Серверы» для всех игроков:
+    // Поменяй false на true, чтобы открыть вкладки для всех игроков:
     const SERVERS_TAB_OPEN = false;
+    const STAKING_OPEN = false;
 
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Только админ (админ-панель, закрытая вкладка и тестовые серверы)
+    // Только админ (админ-панель, закрытые вкладки и тестовые серверы)
     const ADMIN_IDS = ["6984423889", "local_test"];
 
     // Белый список (только отключение антикликера)
@@ -643,50 +800,28 @@
 
     const SERVERS = [
       {
-        level: 1,
-        name: "Newbie",
+        level: 1, name: "Newbie",
         desc: "Старый ноутбук из 2012-го, который греется от открытого блокнота. Главное — не чихать рядом.",
-        price: 0,
-        hashMin: 23,
-        hashMax: 27,
-        clickReward: 0.000000002,
-        minAuto: 0.000010,
-        maxAuto: 0.000040
+        price: 0, hashMin: 23, hashMax: 27,
+        clickReward: 0.000000002, minAuto: 0.000010, maxAuto: 0.000040
       },
       {
-        level: 2,
-        name: "Newbie 2.0",
+        level: 2, name: "Newbie 2.0",
         desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
-        price: 2.50,
-        hashMin: 48,
-        hashMax: 56,
-        clickReward: 0.000005,
-        minAuto: 0.000020,
-        maxAuto: 0.000080
+        price: 2.50, hashMin: 48, hashMax: 56,
+        clickReward: 0.000005, minAuto: 0.000020, maxAuto: 0.000080
       },
       {
-        level: 3,
-        name: "Балконная ферма",
+        level: 3, name: "Балконная ферма",
         desc: "Три б/у видеокарты на деревянной табуретке. Соседи думают, что у тебя дома взлетает Боинг, зато зимой батареи можно не включать.",
-        price: 0,
-        comingSoon: true,
-        hashMin: 110,
-        hashMax: 130,
-        clickReward: 0.00001,
-        minAuto: 0.000040,
-        maxAuto: 0.000160
+        price: 0, comingSoon: true, hashMin: 110, hashMax: 130,
+        clickReward: 0.00001, minAuto: 0.000040, maxAuto: 0.000160
       },
       {
-        level: 4,
-        name: "Квантовый тостер",
+        level: 4, name: "Квантовый тостер",
         desc: "Секретная разработка из гаража. Питается напрямую от городской подстанции и поджаривает хлеб параллельно с майнингом.",
-        price: 0,
-        comingSoon: true,
-        hashMin: 280,
-        hashMax: 320,
-        clickReward: 0.00005,
-        minAuto: 0.000080,
-        maxAuto: 0.000320
+        price: 0, comingSoon: true, hashMin: 280, hashMax: 320,
+        clickReward: 0.00005, minAuto: 0.000080, maxAuto: 0.000320
       }
     ];
 
@@ -717,6 +852,9 @@
     let targetHit = randomTarget();
     let editingUserId = null;
 
+    let activeDuel = null;
+    let serverTimeOffset = 0;
+
     const balanceEl = document.getElementById("balance");
     const rankServerName = document.getElementById("rankServerName");
     const terminalEl = document.getElementById("terminal");
@@ -725,6 +863,9 @@
     const statusDot = document.getElementById("statusDot");
     const hashValueEl = document.getElementById("hashValue");
     const hashSubEl = document.getElementById("hashSub");
+    const duelBanner = document.getElementById("duelBanner");
+    const duelBannerInfo = document.getElementById("duelBannerInfo");
+    const duelBannerTimer = document.getElementById("duelBannerTimer");
 
     function formatGram(val) {
       return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
@@ -735,8 +876,7 @@
     }
 
     function updateServerUI() {
-      const srv = getCurrentServer();
-      rankServerName.textContent = srv.name;
+      rankServerName.textContent = getCurrentServer().name;
       localStorage.setItem("gram_server_level", String(serverLevel));
     }
 
@@ -788,18 +928,11 @@
 
     async function triggerAutoBan(reason) {
       isMining = false;
-      document.getElementById("banReason").textContent =
-        "Аккаунт заблокирован автоматически: " + reason;
+      document.getElementById("banReason").textContent = "Аккаунт заблокирован автоматически: " + reason;
       document.getElementById("banScreen").classList.add("open");
-
       if (SCRIPT_URL.startsWith("http")) {
         try {
-          await apiCall({
-            action: "admin_update",
-            password: ADMIN_PASSWORD,
-            targetId: tgUser.id,
-            banned: true
-          });
+          await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, banned: true });
         } catch (e) {}
       }
     }
@@ -843,18 +976,21 @@
       scannerModal.classList.add("open");
       terminalEl.scrollTop = terminalEl.scrollHeight;
     });
-    document.getElementById("closeScanner").addEventListener("click", () => {
-      scannerModal.classList.remove("open");
-    });
+    document.getElementById("closeScanner").addEventListener("click", () => scannerModal.classList.remove("open"));
 
-    // === НАВИГАЦИЯ ===
-    const pageMain = document.getElementById("pageMain");
-    const pageTransfer = document.getElementById("pageTransfer");
-    const pageServers = document.getElementById("pageServers");
+    // === НАВИГАЦИЯ (Главная и Ещё) ===
+    const pages = {
+      main: document.getElementById("pageMain"),
+      more: document.getElementById("pageMore"),
+      duels: document.getElementById("pageDuels"),
+      transfer: document.getElementById("pageTransfer"),
+      servers: document.getElementById("pageServers"),
+      staking: document.getElementById("pageStaking")
+    };
 
-    function openPage(page) {
-      [pageMain, pageTransfer, pageServers].forEach(p => p.classList.remove("active"));
-      page.classList.add("active");
+    function openPage(name) {
+      Object.values(pages).forEach(p => p.classList.remove("active"));
+      pages[name].classList.add("active");
     }
 
     function tryOpenServers() {
@@ -863,17 +999,358 @@
         return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
       }
       renderServers();
-      openPage(pageServers);
+      openPage("servers");
     }
 
-    document.getElementById("navTransfer").addEventListener("click", () => {
-      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
-      openPage(pageTransfer);
-    });
-    document.getElementById("navServers").addEventListener("click", tryOpenServers);
+    document.getElementById("navMain").addEventListener("click", () => openPage("main"));
+    document.getElementById("navMore").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
+    document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
     document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
-    document.getElementById("backFromTransfer").addEventListener("click", () => openPage(pageMain));
-    document.getElementById("backFromServers").addEventListener("click", () => openPage(pageMain));
+
+    // Пункты меню «Ещё»
+    document.getElementById("menuDuels").addEventListener("click", () => {
+      document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("duels");
+      loadDuels();
+    });
+    document.getElementById("menuStaking").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!STAKING_OPEN && !isAdmin) {
+        return showNotice("🔒 Раздел «Стейкинг» пока доступен только команде GRAMine Stakers.");
+      }
+      document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("staking");
+      loadStakes();
+    });
+    document.getElementById("menuServers").addEventListener("click", tryOpenServers);
+    document.getElementById("menuTransfer").addEventListener("click", () => {
+      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("transfer");
+    });
+    document.getElementById("menuFriends").addEventListener("click", () => {
+      document.getElementById("refLinkBox").textContent = getRefLink();
+      const totalBonus = (refCount * REF_BONUS).toFixed(1);
+      document.getElementById("refStats").textContent = `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} GRAM`;
+      refModal.classList.add("open");
+    });
+    document.getElementById("menuWithdraw").addEventListener("click", () => {
+      document.getElementById("withdrawHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
+      withdrawModal.classList.add("open");
+    });
+
+    // === СТЕЙКИНГ (GRAMine Stakers) ===
+    async function loadStakes() {
+      const listEl = document.getElementById("stakesList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы стейкинга.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "stake_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+        if (!res.stakes.length) {
+          listEl.innerHTML = '<div class="modal-hint">Активных вкладов пока нет.</div>';
+          return;
+        }
+        const nowServer = res.serverNow || Date.now();
+        listEl.innerHTML = "";
+        res.stakes.forEach(st => {
+          const leftSec = Math.max(0, Math.ceil((st.endTime - nowServer) / 1000));
+          const hrs = Math.floor(leftSec / 3600);
+          const mins = Math.floor((leftSec % 3600) / 60);
+          const timeLeft = leftSec > 0 ? `⏱ Осталось: ${hrs}ч ${mins}м` : "⏳ Выплата...";
+          const statusHtml = st.status === "completed"
+            ? `<span style="color:#4ce88a;">✅ Выплачено</span>`
+            : `<span style="color:#ffd166;">${timeLeft}</span>`;
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (st.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>🏦 ${st.amount} GRAM (+${st.percent}%)</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">К получению: ${st.payout.toFixed(6)} GRAM</div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки вкладов.</div>';
+      }
+    }
+
+    document.getElementById("refreshStakesBtn").addEventListener("click", loadStakes);
+
+    document.getElementById("createStakeBtn").addEventListener("click", async () => {
+      const planId = document.getElementById("stakePlanSelect").value;
+      const amount = parseFloat(document.getElementById("stakeAmountInput").value);
+      const btn = document.getElementById("createStakeBtn");
+
+      if (isNaN(amount) || amount < 0.1) return showNotice("Минимальная сумма стейкинга: 0.1 GRAM.");
+      if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true;
+      btn.textContent = "Оформление...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "stake_create",
+          userId: tgUser.id,
+          planId: planId,
+          amount: amount,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("stakeAmountInput").value = "";
+          showNotice(`✅ ${amount} GRAM переданы в GRAMine Stakers!`);
+          loadStakes();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось оформить вклад"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🏦 Передать GRAMine Stakers";
+      }
+    });
+
+    // === СОРЕВНОВАНИЯ (ДУЭЛИ) ===
+    async function loadDuels() {
+      const listEl = document.getElementById("duelsList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы соревнований.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "duel_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+
+        if (res.serverNow) serverTimeOffset = res.serverNow - Date.now();
+
+        const act = res.duels.find(d => d.status === "active");
+        if (act) {
+          const isChallenger = act.challengerId === tgUser.id;
+          const savedClicks = (activeDuel && activeDuel.duelId === act.duelId) ? activeDuel.clicks : 0;
+          const serverClicks = isChallenger ? act.challengerClicks : act.opponentClicks;
+          activeDuel = {
+            duelId: act.duelId,
+            opponentName: isChallenger ? act.opponentName : act.challengerName,
+            endTime: act.endTime,
+            bet: act.bet,
+            clicks: Math.max(savedClicks, serverClicks)
+          };
+          duelBanner.classList.add("active");
+          duelBannerInfo.textContent = `⚔️ Дуэль с ${activeDuel.opponentName} (${activeDuel.bet} GRAM)`;
+        } else {
+          activeDuel = null;
+          duelBanner.classList.remove("active");
+        }
+
+        if (!res.duels.length) {
+          listEl.innerHTML = '<div class="modal-hint">Пока нет вызовов. Брось вызов другу выше!</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        res.duels.forEach(d => {
+          const isChallenger = d.challengerId === tgUser.id;
+          const otherName = isChallenger ? d.opponentName : d.challengerName;
+          const timeText = d.durationSec >= 60 && d.durationSec % 60 === 0
+            ? `${d.durationSec / 60} мин` : `${d.durationSec} сек`;
+
+          let statusHtml = "";
+          let actionHtml = "";
+
+          if (d.status === "pending") {
+            if (isChallenger) {
+              statusHtml = `<span style="color:#ffd166;">⏳ Ждём ответа</span>`;
+              actionHtml = `<button class="ctrl-btn danger" data-duel-act="cancel" data-id="${d.duelId}">Отменить вызов</button>`;
+            } else {
+              statusHtml = `<span style="color:#4ce88a;">🔥 Входящий вызов!</span>`;
+              actionHtml = `
+                <div class="controls">
+                  <button class="ctrl-btn primary" data-duel-act="accept" data-id="${d.duelId}">✅ Принять</button>
+                  <button class="ctrl-btn danger" data-duel-act="decline" data-id="${d.duelId}">❌ Отклонить</button>
+                </div>`;
+            }
+          } else if (d.status === "active") {
+            statusHtml = `<span style="color:#ff7b54;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
+            actionHtml = `<button class="ctrl-btn primary" id="goMineDuelBtn">⛏ Перейти и кликать!</button>`;
+          } else if (d.status === "finished") {
+            const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
+            const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
+            if (d.winnerId === "draw") {
+              statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            } else if (d.winnerId === tgUser.id) {
+              statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            } else {
+              statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
+            }
+          } else if (d.status === "declined") {
+            statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
+          } else {
+            statusHtml = `<span style="opacity:0.6;">🚫 Отменён</span>`;
+          }
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (d.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>⚔️ vs ${otherName}</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">Ставка: ${d.bet} GRAM • Время: ${timeText}</div>
+            ${actionHtml}
+          `;
+          listEl.appendChild(card);
+        });
+
+        const goBtn = document.getElementById("goMineDuelBtn");
+        if (goBtn) goBtn.addEventListener("click", () => openPage("main"));
+
+        listEl.querySelectorAll("[data-duel-act]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const decision = btn.dataset.duelAct;
+            const duelId = btn.dataset.id;
+            btn.disabled = true;
+            const toSend = pendingEarned;
+            pendingEarned = 0;
+            try {
+              const r = await apiCall({
+                action: "duel_respond",
+                userId: tgUser.id,
+                duelId: duelId,
+                decision: decision,
+                earned: toSend
+              });
+              if (r.ok) {
+                if (r.balance !== undefined) {
+                  balance = parseFloat(r.balance) + pendingEarned;
+                  updateBalanceUI();
+                }
+                await loadDuels();
+                if (decision === "accept") {
+                  showNotice("🔥 Дуэль началась! Кликай по монете на Главной!");
+                  openPage("main");
+                }
+              } else {
+                pendingEarned += toSend;
+                showNotice("Ошибка: " + (r.error || "не удалось выполнить"));
+                loadDuels();
+              }
+            } catch (e) {
+              pendingEarned += toSend;
+              showNotice("Ошибка сети.");
+              loadDuels();
+            }
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки дуэлей.</div>';
+      }
+    }
+
+    document.getElementById("refreshDuelsBtn").addEventListener("click", loadDuels);
+
+    document.getElementById("createDuelBtn").addEventListener("click", async () => {
+      const target = document.getElementById("duelTargetInput").value.trim();
+      const bet = parseFloat(document.getElementById("duelBetInput").value);
+      const timeVal = parseInt(document.getElementById("duelTimeInput").value);
+      const unit = document.getElementById("duelUnitSelect").value;
+      const btn = document.getElementById("createDuelBtn");
+
+      if (!target) return showNotice("Введите ID или @username друга.");
+      if (isNaN(bet) || bet < 0.01) return showNotice("Минимальная ставка: 0.01 GRAM.");
+      if (bet > balance) return showNotice("Недостаточно GRAM для ставки.");
+      if (isNaN(timeVal) || timeVal < 1) return showNotice("Введите корректное время.");
+
+      const durationSec = unit === "min" ? timeVal * 60 : timeVal;
+      if (durationSec < 10 || durationSec > 3600) {
+        return showNotice("Время дуэли должно быть от 10 секунд до 60 минут.");
+      }
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "duel_create",
+          userId: tgUser.id,
+          target: target,
+          bet: bet,
+          durationSec: durationSec,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("duelTargetInput").value = "";
+          document.getElementById("duelBetInput").value = "";
+          document.getElementById("duelTimeInput").value = "";
+          showNotice("⚔️ Вызов отправлен другу! Ждём, пока он примет.");
+          loadDuels();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось создать вызов"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚔️ Отправить вызов";
+      }
+    });
+
+    setInterval(async () => {
+      if (!activeDuel) return;
+      const nowServer = Date.now() + serverTimeOffset;
+      const leftMs = activeDuel.endTime - nowServer;
+      if (leftMs <= 0) {
+        duelBannerTimer.textContent = `🏁 Подсчёт... • ${activeDuel.clicks} кликов`;
+        const finishedId = activeDuel.duelId;
+        const finalClicks = activeDuel.clicks;
+        activeDuel = null;
+        if (SCRIPT_URL.startsWith("http")) {
+          await apiCall({ action: "duel_sync", userId: tgUser.id, duelId: finishedId, clicks: finalClicks });
+          setTimeout(() => {
+            duelBanner.classList.remove("active");
+            syncWithServer();
+            loadDuels();
+          }, 2500);
+        }
+      } else {
+        const sec = Math.ceil(leftMs / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        duelBannerTimer.textContent = `⏱ ${m}:${s} • ${activeDuel.clicks} кл.`;
+      }
+    }, 500);
+
+    setInterval(() => {
+      if (activeDuel && SCRIPT_URL.startsWith("http")) {
+        apiCall({ action: "duel_sync", userId: tgUser.id, duelId: activeDuel.duelId, clicks: activeDuel.clicks }).catch(() => {});
+      }
+    }, 4000);
 
     // === ПЕРЕВОД GRAM ===
     document.getElementById("sendTransferBtn").addEventListener("click", async () => {
@@ -962,9 +1439,7 @@
           const targetLvl = parseInt(btn.dataset.buy);
           const srv = SERVERS.find(x => x.level === targetLvl);
           if (!srv) return;
-          if (balance < srv.price) {
-            return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
-          }
+          if (balance < srv.price) return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
 
           btn.disabled = true;
           btn.textContent = "Покупка...";
@@ -981,12 +1456,7 @@
           const toSend = pendingEarned;
           pendingEarned = 0;
           try {
-            const res = await apiCall({
-              action: "buy_server",
-              userId: tgUser.id,
-              level: targetLvl,
-              earned: toSend
-            });
+            const res = await apiCall({ action: "buy_server", userId: tgUser.id, level: targetLvl, earned: toSend });
             if (res.ok) {
               balance = (parseFloat(res.balance) || 0) + pendingEarned;
               serverLevel = parseInt(res.serverLevel);
@@ -1002,7 +1472,7 @@
             }
           } catch (e) {
             pendingEarned += toSend;
-            showNotice("Ошибка сети. Попробуйте позже.");
+            showNotice("Ошибка сети.");
             renderServers();
           }
         });
@@ -1015,12 +1485,7 @@
           updateServerUI();
           renderServers();
           if (SCRIPT_URL.startsWith("http")) {
-            await apiCall({
-              action: "admin_update",
-              password: ADMIN_PASSWORD,
-              targetId: tgUser.id,
-              serverLevel: targetLvl
-            });
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
           }
           addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
           showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
@@ -1036,27 +1501,20 @@
       const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
 
       if (!isWhitelisted) {
-        if (!e.isTrusted) {
-          triggerAutoBan("обнаружен скрипт автокликера.");
-          return;
-        }
+        if (!e.isTrusted) { triggerAutoBan("обнаружен скрипт автокликера."); return; }
         const now = Date.now();
         clickTimes.push(now);
         clickTimes = clickTimes.filter(t => now - t < 1000);
-        if (clickTimes.length > 21) {
-          triggerAutoBan("превышена допустимая скорость кликов (автокликер).");
-          return;
-        }
+        if (clickTimes.length > 21) { triggerAutoBan("превышена допустимая скорость кликов (автокликер)."); return; }
         if (e.clientX === lastClickPos.x && e.clientY === lastClickPos.y) {
           lastClickPos.sameCount++;
-          if (lastClickPos.sameCount >= 15) {
-            triggerAutoBan("клики в одну и ту же точку (автокликер).");
-            return;
-          }
+          if (lastClickPos.sameCount >= 15) { triggerAutoBan("клики в одну и ту же точку (автокликер)."); return; }
         } else {
           lastClickPos = { x: e.clientX, y: e.clientY, sameCount: 1 };
         }
       }
+
+      if (activeDuel) activeDuel.clicks++;
 
       const srv = getCurrentServer();
       balance += srv.clickReward;
@@ -1069,16 +1527,12 @@
       floatEl.textContent = `+${formatGram(srv.clickReward)}`;
 
       const rect = mineBtn.getBoundingClientRect();
-      const x = e.clientX || (rect.left + rect.width / 2);
-      const y = e.clientY || (rect.top + rect.height / 2);
-
-      floatEl.style.left = x + "px";
-      floatEl.style.top = y + "px";
+      floatEl.style.left = (e.clientX || (rect.left + rect.width / 2)) + "px";
+      floatEl.style.top = (e.clientY || (rect.top + rect.height / 2)) + "px";
       document.body.appendChild(floatEl);
       setTimeout(() => floatEl.remove(), 850);
     });
 
-    // Пауза / запуск по нажатию на молнию
     toggleBtn.addEventListener("click", () => {
       isMining = !isMining;
       statusDot.classList.toggle("paused", !isMining);
@@ -1089,28 +1543,12 @@
 
     // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
     const refModal = document.getElementById("refModal");
-    function getRefLink() {
-      return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`;
-    }
-
-    document.getElementById("refBtn").addEventListener("click", () => {
-      document.getElementById("refLinkBox").textContent = getRefLink();
-      const totalBonus = (refCount * REF_BONUS).toFixed(1);
-      document.getElementById("refStats").textContent =
-        `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} GRAM`;
-      refModal.classList.add("open");
-    });
+    function getRefLink() { return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`; }
     document.getElementById("closeRef").addEventListener("click", () => refModal.classList.remove("open"));
-
     document.getElementById("copyRefBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(getRefLink());
-        showNotice("Реферальная ссылка скопирована!");
-      } catch (e) {
-        showNotice("Скопируйте ссылку вручную из поля выше.");
-      }
+      try { await navigator.clipboard.writeText(getRefLink()); showNotice("Реферальная ссылка скопирована!"); }
+      catch (e) { showNotice("Скопируйте ссылку вручную из поля выше."); }
     });
-
     document.getElementById("shareRefBtn").addEventListener("click", () => {
       const shareText = encodeURIComponent("⛏ Запускай облачный майнер GRAM вместе со мной!");
       const shareUrl = encodeURIComponent(getRefLink());
@@ -1121,29 +1559,15 @@
 
     // === ВЫВОД СРЕДСТВ ===
     const withdrawModal = document.getElementById("withdrawModal");
-    document.getElementById("withdrawBtn").addEventListener("click", () => {
-      document.getElementById("withdrawHint").textContent =
-        `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
-      withdrawModal.classList.add("open");
-    });
     document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
-
     document.getElementById("sendWithdraw").addEventListener("click", async () => {
       const wallet = document.getElementById("walletInput").value.trim();
       const amount = parseFloat(document.getElementById("amountInput").value);
-
       if (!wallet || wallet.length < 20) return showNotice("Введите корректный TON-кошелек.");
       if (isNaN(amount) || amount < MIN_WITHDRAW) return showNotice(`Минимальный вывод: ${MIN_WITHDRAW} GRAM.`);
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
-
       try {
-        const res = await apiCall({
-          action: "withdraw",
-          userId: tgUser.id,
-          username: tgUser.username,
-          wallet: wallet,
-          amount: amount.toFixed(6)
-        });
+        const res = await apiCall({ action: "withdraw", userId: tgUser.id, username: tgUser.username, wallet, amount: amount.toFixed(6) });
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
@@ -1157,7 +1581,7 @@
       }
     });
 
-    // === СКРЫТАЯ АДМИН-ПАНЕЛЬ (7 быстрых тапов по синей монетке у баланса, строго для ADMIN_IDS) ===
+    // === СКРЫТАЯ АДМИН-ПАНЕЛЬ (7 быстрых тапов по синей монетке у баланса, строго ADMIN_IDS) ===
     let adminTaps = 0, tapTimer = null;
     const adminModal = document.getElementById("adminModal");
     const passwordModal = document.getElementById("passwordModal");
@@ -1181,9 +1605,7 @@
       if (adminPassInput.value === ADMIN_PASSWORD) {
         passwordModal.classList.remove("open");
         adminModal.classList.add("open");
-      } else {
-        showNotice("Неверный пароль.");
-      }
+      } else { showNotice("Неверный пароль."); }
     });
 
     const tabSelf = document.getElementById("tabSelf");
@@ -1206,31 +1628,17 @@
       pendingEarned = 0;
       updateBalanceUI();
       if (SCRIPT_URL.startsWith("http")) {
-        await apiCall({
-          action: "admin_update",
-          password: ADMIN_PASSWORD,
-          targetId: tgUser.id,
-          newBalance: newBal
-        });
+        await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, newBalance: newBal });
       }
     }
 
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
     document.getElementById("adminSetBalance").addEventListener("click", async () => {
       const val = parseFloat(document.getElementById("adminBalanceInput").value);
-      if (!isNaN(val) && val >= 0) {
-        await setOwnBalance(val);
-        showNotice("Баланс обновлен!");
-      }
+      if (!isNaN(val) && val >= 0) { await setOwnBalance(val); showNotice("Баланс обновлен!"); }
     });
-    document.getElementById("adminAdd10").addEventListener("click", async () => {
-      await setOwnBalance(balance + 10);
-      showNotice("+10 GRAM начислено!");
-    });
-    document.getElementById("adminReset").addEventListener("click", async () => {
-      await setOwnBalance(0);
-      showNotice("Баланс обнулен.");
-    });
+    document.getElementById("adminAdd10").addEventListener("click", async () => { await setOwnBalance(balance + 10); showNotice("+10 GRAM начислено!"); });
+    document.getElementById("adminReset").addEventListener("click", async () => { await setOwnBalance(0); showNotice("Баланс обнулен."); });
 
     async function loadUsersList() {
       const listEl = document.getElementById("userList");
@@ -1289,13 +1697,7 @@
       const newSrv = parseInt(document.getElementById("editUserServerInput").value);
       if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
 
-      await apiCall({
-        action: "admin_update",
-        password: ADMIN_PASSWORD,
-        targetId: editingUserId,
-        newBalance: newBal,
-        serverLevel: newSrv
-      });
+      await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: editingUserId, newBalance: newBal, serverLevel: newSrv });
 
       if (editingUserId === tgUser.id) {
         balance = newBal;
@@ -1304,7 +1706,6 @@
         updateBalanceUI();
         updateServerUI();
       }
-
       document.getElementById("editUserModal").classList.remove("open");
       showNotice("Данные игрока обновлены!");
       loadUsersList();
@@ -1314,7 +1715,9 @@
     updateBalanceUI();
     updateServerUI();
     syncWithServer();
+    loadDuels();
     setInterval(syncWithServer, 15000);
+    setInterval(loadDuels, 20000);
 
     addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
     addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
