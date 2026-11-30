@@ -266,30 +266,81 @@
     .dock-icon { font-size: 20px; line-height: 1.1; }
     .dock-label { font-size: 11px; font-weight: 700; }
 
-    /* Меню «Ещё» */
+    /* Меню «Ещё» (Bento-сетка) */
     .more-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
     .more-item {
-      background: rgba(12, 24, 52, 0.68);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 15px 16px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(10, 22, 50, 0.72));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 15px 14px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 12px;
       cursor: pointer;
       color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease;
     }
-    .more-item:active { background: rgba(255, 255, 255, 0.14); }
-    .more-left { display: flex; align-items: center; gap: 12px; }
-    .more-icon { font-size: 24px; }
-    .more-title { font-size: 15px; font-weight: 700; }
-    .more-sub { font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; }
+    .more-item:active {
+      transform: scale(0.96);
+      border-color: rgba(110, 210, 255, 0.5);
+    }
+    .more-item.featured {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(255, 105, 50, 0.24), rgba(20, 28, 62, 0.82));
+      border-color: rgba(255, 130, 85, 0.45);
+      padding: 16px;
+    }
+    .more-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .ic-duel     { background: linear-gradient(135deg, #ff6b35, #ff2e63); box-shadow: 0 4px 14px rgba(255, 70, 80, 0.4); }
+    .ic-server   { background: linear-gradient(135deg, #1ea8ff, #0055ff); box-shadow: 0 4px 14px rgba(0, 120, 255, 0.4); }
+    .ic-robot    { background: linear-gradient(135deg, #9b5cff, #5a2eff); box-shadow: 0 4px 14px rgba(130, 70, 255, 0.4); }
+    .ic-stake    { background: linear-gradient(135deg, #22d68a, #0b8a55); box-shadow: 0 4px 14px rgba(34, 214, 138, 0.35); }
+    .ic-transfer { background: linear-gradient(135deg, #00d2ff, #0077ff); box-shadow: 0 4px 14px rgba(0, 180, 255, 0.35); }
+    .ic-friends  { background: linear-gradient(135deg, #ffb830, #ff7b00); box-shadow: 0 4px 14px rgba(255, 150, 0, 0.35); }
+    .ic-withdraw { background: linear-gradient(135deg, #38ef7d, #11998e); box-shadow: 0 4px 14px rgba(30, 200, 140, 0.35); }
+
+    .more-text { display: flex; flex-direction: column; gap: 3px; }
+    .more-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .more-sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); line-height: 1.3; }
+    .more-arrow { font-size: 20px; color: rgba(255, 255, 255, 0.45); margin-left: auto; }
+
+    .lock-badge {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .lock-badge.show { display: flex; }
 
     /* Терминал */
     .terminal {
@@ -511,79 +562,73 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: ЕЩЁ -->
+  <!-- ВКЛАДКА 2: ЕЩЁ (Bento-сетка) -->
   <div class="tab-page" id="pageMore">
     <div class="sub-header">
       <button class="back-btn" id="backFromMore">← Главная</button>
-      <div class="section-title">☰ Ещё</div>
+      <div class="section-title">Меню</div>
       <div style="width:82px;"></div>
     </div>
 
     <div class="more-grid">
-      <div class="more-item" id="menuDuels">
-        <div class="more-left">
-          <span class="more-icon">⚔️</span>
-          <div>
-            <div class="more-title">Соревнования</div>
-            <div class="more-sub">Брось другу вызов на ставку и время</div>
-          </div>
+      <div class="more-item featured" id="menuDuels">
+        <div class="more-icon-wrap ic-duel">⚔️</div>
+        <div class="more-text">
+          <div class="more-title">Соревнования</div>
+          <div class="more-sub">Брось другу вызов на ставку и время</div>
         </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
-      </div>
-
-      <div class="more-item" id="menuStaking">
-        <div class="more-left">
-          <span class="more-icon">🏦</span>
-          <div>
-            <div class="more-title">Стейкинг</div>
-            <div class="more-sub">Вклады в GRAMine Stakers под процент</div>
-          </div>
-        </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
+        <span class="more-arrow">›</span>
       </div>
 
       <div class="more-item" id="menuServers">
-        <div class="more-left">
-          <span class="more-icon">🚀</span>
-          <div>
-            <div class="more-title">Серверы</div>
-            <div class="more-sub">Прокачка железа и скорости добычи</div>
-          </div>
+        <span class="lock-badge" id="lockServers">🔒</span>
+        <div class="more-icon-wrap ic-server">🚀</div>
+        <div class="more-text">
+          <div class="more-title">Серверы</div>
+          <div class="more-sub">Прокачка железа</div>
         </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuRobot">
+        <span class="lock-badge" id="lockRobot">🔒</span>
+        <div class="more-icon-wrap ic-robot">🤖</div>
+        <div class="more-text">
+          <div class="more-title">Робот-майнер</div>
+          <div class="more-sub">Оффлайн-добыча</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuStaking">
+        <span class="lock-badge" id="lockStaking">🔒</span>
+        <div class="more-icon-wrap ic-stake">🏦</div>
+        <div class="more-text">
+          <div class="more-title">Стейкинг</div>
+          <div class="more-sub">GRAMine Stakers</div>
+        </div>
       </div>
 
       <div class="more-item" id="menuTransfer">
-        <div class="more-left">
-          <span class="more-icon">🔁</span>
-          <div>
-            <div class="more-title">Переводы</div>
-            <div class="more-sub">Отправить GRAM другому игроку</div>
-          </div>
+        <div class="more-icon-wrap ic-transfer">🔁</div>
+        <div class="more-text">
+          <div class="more-title">Переводы</div>
+          <div class="more-sub">Отправить другу</div>
         </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
       </div>
 
       <div class="more-item" id="menuFriends">
-        <div class="more-left">
-          <span class="more-icon">🧸</span>
-          <div>
-            <div class="more-title">Друзья</div>
-            <div class="more-sub">+0.1 GRAM за каждого приглашённого</div>
-          </div>
+        <div class="more-icon-wrap ic-friends">🧸</div>
+        <div class="more-text">
+          <div class="more-title">Друзья</div>
+          <div class="more-sub">+0.1 GRAM за друга</div>
         </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
       </div>
 
       <div class="more-item" id="menuWithdraw">
-        <div class="more-left">
-          <span class="more-icon">💸</span>
-          <div>
-            <div class="more-title">Вывод GRAM</div>
-            <div class="more-sub">Заявка на TON-кошелёк (от 10 GRAM)</div>
-          </div>
+        <div class="more-icon-wrap ic-withdraw">💸</div>
+        <div class="more-text">
+          <div class="more-title">Вывод GRAM</div>
+          <div class="more-sub">На TON-кошелёк</div>
         </div>
-        <span style="opacity:0.5; font-size:18px;">›</span>
       </div>
     </div>
   </div>
@@ -675,6 +720,27 @@
     </div>
     <div id="stakesList" style="display:flex; flex-direction:column; gap:10px;">
       <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 7: РОБОТ-МАЙНЕР -->
+  <div class="tab-page" id="pageRobot">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromRobot">← Ещё</button>
+      <div class="section-title">🤖 Робот-майнер</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" id="robotCard">
+      <div class="server-head">
+        <span>🤖 Автономный майнер</span>
+        <span id="robotStatusBadge" style="color:#ffd166;">Не куплен</span>
+      </div>
+      <div class="server-desc">
+        Работает на облачном сервере, пока ты вне Mini App. Автоматически начисляет добытые GRAM при следующем входе (до 12 часов оффлайн-работы подряд).
+      </div>
+      <div class="server-stats">Скорость зависит от уровня твоего текущего сервера</div>
+      <button class="ctrl-btn primary" id="buyRobotBtn">Купить за 5.00 GRAM</button>
     </div>
   </div>
 
@@ -770,6 +836,11 @@
         <option value="3">Lv.3 — Балконная ферма</option>
         <option value="4">Lv.4 — Квантовый тостер</option>
       </select>
+      <div class="modal-hint">Робот-майнер (оффлайн-добыча):</div>
+      <select id="editUserRobotInput">
+        <option value="false">❌ Нет</option>
+        <option value="true">🤖 Да (Активен)</option>
+      </select>
       <div class="controls">
         <button class="ctrl-btn" id="closeEditUser">Отмена</button>
         <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
@@ -788,7 +859,9 @@
     // Поменяй false на true, чтобы открыть вкладки для всех игроков:
     const SERVERS_TAB_OPEN = false;
     const STAKING_OPEN = false;
+    const ROBOT_MINER_OPEN = false;
 
+    const ROBOT_PRICE = 5.0;
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
@@ -845,6 +918,7 @@
 
     let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
     let serverLevel = parseInt(localStorage.getItem("gram_server_level") || "1");
+    let hasRobot = localStorage.getItem("gram_has_robot") === "true";
     let pendingEarned = 0;
     let refCount = 0;
     let isMining = true;
@@ -866,6 +940,12 @@
     const duelBanner = document.getElementById("duelBanner");
     const duelBannerInfo = document.getElementById("duelBannerInfo");
     const duelBannerTimer = document.getElementById("duelBannerTimer");
+
+    function updateMenuLocks() {
+      document.getElementById("lockServers").classList.toggle("show", !SERVERS_TAB_OPEN);
+      document.getElementById("lockRobot").classList.toggle("show", !ROBOT_MINER_OPEN);
+      document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN);
+    }
 
     function formatGram(val) {
       return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
@@ -961,6 +1041,15 @@
             serverLevel = parseInt(data.serverLevel);
             updateServerUI();
           }
+          if (data.hasRobot !== undefined) {
+            hasRobot = Boolean(data.hasRobot);
+            localStorage.setItem("gram_has_robot", String(hasRobot));
+          }
+          if (data.offlineEarned && parseFloat(data.offlineEarned) > 0) {
+            const off = parseFloat(data.offlineEarned);
+            addLog(`[ROBOT] Оффлайн-добыча: +${off.toFixed(6)} GRAM`, "log-hit");
+            showNotice(`🤖 Пока тебя не было, Робот-майнер добыл +${off.toFixed(6)} GRAM!`);
+          }
           updateBalanceUI();
         } else {
           pendingEarned += toSend;
@@ -985,7 +1074,8 @@
       duels: document.getElementById("pageDuels"),
       transfer: document.getElementById("pageTransfer"),
       servers: document.getElementById("pageServers"),
-      staking: document.getElementById("pageStaking")
+      staking: document.getElementById("pageStaking"),
+      robot: document.getElementById("pageRobot")
     };
 
     function openPage(name) {
@@ -1003,12 +1093,16 @@
     }
 
     document.getElementById("navMain").addEventListener("click", () => openPage("main"));
-    document.getElementById("navMore").addEventListener("click", () => openPage("more"));
+    document.getElementById("navMore").addEventListener("click", () => {
+      updateMenuLocks();
+      openPage("more");
+    });
     document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
     document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromRobot").addEventListener("click", () => openPage("more"));
     document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
 
     // Пункты меню «Ещё»
@@ -1026,6 +1120,14 @@
       openPage("staking");
       loadStakes();
     });
+    document.getElementById("menuRobot").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!ROBOT_MINER_OPEN && !isAdmin) {
+        return showNotice("🔒 «Робот-майнер» скоро станет доступен для всех игроков!");
+      }
+      renderRobotUI();
+      openPage("robot");
+    });
     document.getElementById("menuServers").addEventListener("click", tryOpenServers);
     document.getElementById("menuTransfer").addEventListener("click", () => {
       document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
@@ -1040,6 +1142,58 @@
     document.getElementById("menuWithdraw").addEventListener("click", () => {
       document.getElementById("withdrawHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
       withdrawModal.classList.add("open");
+    });
+
+    // === РОБОТ-МАЙНЕР ===
+    function renderRobotUI() {
+      const badge = document.getElementById("robotStatusBadge");
+      const btn = document.getElementById("buyRobotBtn");
+      const card = document.getElementById("robotCard");
+      if (hasRobot) {
+        badge.textContent = "✅ Активен";
+        badge.style.color = "#4ce88a";
+        card.classList.add("active");
+        btn.textContent = "✅ Робот работает";
+        btn.disabled = true;
+      } else {
+        badge.textContent = "Не куплен";
+        badge.style.color = "#ffd166";
+        card.classList.remove("active");
+        btn.textContent = `Купить за ${ROBOT_PRICE.toFixed(2)} GRAM`;
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("buyRobotBtn").addEventListener("click", async () => {
+      if (hasRobot) return;
+      if (balance < ROBOT_PRICE) return showNotice(`Недостаточно GRAM! Нужно ${ROBOT_PRICE.toFixed(2)} GRAM.`);
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      const btn = document.getElementById("buyRobotBtn");
+      btn.disabled = true;
+      btn.textContent = "Покупка...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({ action: "buy_robot", userId: tgUser.id, earned: toSend });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          hasRobot = true;
+          localStorage.setItem("gram_has_robot", "true");
+          updateBalanceUI();
+          renderRobotUI();
+          showNotice("🤖 Робот-майнер активирован! Теперь GRAM добываются даже при закрытом приложении.");
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось купить"));
+          renderRobotUI();
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+        renderRobotUI();
+      }
     });
 
     // === СТЕЙКИНГ (GRAMine Stakers) ===
@@ -1652,13 +1806,14 @@
         data.users.forEach(u => {
           const item = document.createElement("div");
           item.className = "user-item" + (u.banned ? " banned" : "");
+          const robotIcon = u.hasRobot ? " • 🤖" : "";
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🚀Lv.${u.serverLevel || 1}</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🚀Lv.${u.serverLevel || 1}${robotIcon}</span>
               <span style="color:#6ce0ff;">${Number(u.balance).toFixed(5)}</span>
             </div>
             <div class="user-actions">
-              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}">✏️ Изменить</button>
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}" data-robot="${u.hasRobot ? 'true' : 'false'}">✏️ Изменить</button>
               <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
                 ${u.banned ? '✅ Разбан' : '🚫 Бан'}
               </button>
@@ -1673,6 +1828,7 @@
             document.getElementById("editUserTitle").textContent = `Игрок: ${btn.dataset.name}`;
             document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
             document.getElementById("editUserServerInput").value = btn.dataset.srv;
+            document.getElementById("editUserRobotInput").value = btn.dataset.robot;
             document.getElementById("editUserModal").classList.add("open");
           });
         });
@@ -1695,16 +1851,27 @@
     document.getElementById("saveEditUser").addEventListener("click", async () => {
       const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
       const newSrv = parseInt(document.getElementById("editUserServerInput").value);
+      const newRobot = document.getElementById("editUserRobotInput").value === "true";
       if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
 
-      await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: editingUserId, newBalance: newBal, serverLevel: newSrv });
+      await apiCall({
+        action: "admin_update",
+        password: ADMIN_PASSWORD,
+        targetId: editingUserId,
+        newBalance: newBal,
+        serverLevel: newSrv,
+        hasRobot: newRobot
+      });
 
       if (editingUserId === tgUser.id) {
         balance = newBal;
         pendingEarned = 0;
         serverLevel = newSrv;
+        hasRobot = newRobot;
+        localStorage.setItem("gram_has_robot", String(hasRobot));
         updateBalanceUI();
         updateServerUI();
+        renderRobotUI();
       }
       document.getElementById("editUserModal").classList.remove("open");
       showNotice("Данные игрока обновлены!");
@@ -1712,6 +1879,7 @@
     });
 
     // Старт
+    updateMenuLocks();
     updateBalanceUI();
     updateServerUI();
     syncWithServer();
