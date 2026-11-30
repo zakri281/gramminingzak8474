@@ -7,225 +7,424 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b0f17;
-      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: #02050d;
+      background-image:
+        radial-gradient(circle at 50% 54%, rgba(0, 148, 255, 0.72) 0%, rgba(0, 82, 204, 0.38) 38%, rgba(2, 10, 30, 0.92) 74%, #010308 100%);
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 16px 16px 82px 16px;
-      gap: 14px;
+      padding: 14px 16px 24px 16px;
       overflow-x: hidden;
+      user-select: none;
     }
-    .header {
+
+    .tab-page { display: none; flex-direction: column; flex: 1; }
+    .tab-page.active { display: flex; }
+
+    /* Верхняя плашка */
+    .top-pill {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 13px 16px;
       display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .top-pill:active { background: rgba(255, 255, 255, 0.14); }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #38e878;
+      box-shadow: 0 0 10px #38e878;
+      animation: pulse 1.3s infinite;
+    }
+    .status-dot.paused { background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Баннер активной дуэли на Главной */
+    .duel-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 110, 40, 0.25), rgba(255, 45, 85, 0.28));
+      border: 1px solid rgba(255, 120, 80, 0.65);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      color: #8b949e;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(255, 80, 50, 0.25);
     }
-    #userTag { cursor: pointer; user-select: none; }
-    .status-badge {
+    .duel-banner.active { display: flex; }
+
+    /* Баланс и ранг */
+    .balance-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mini-coin {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(0, 170, 255, 0.8));
+    }
+    .balance-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 14px rgba(0, 140, 255, 0.45);
+    }
+    .rank-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #161b22;
-      border: 1px solid #30363d;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
       padding: 4px 10px;
       border-radius: 999px;
-      font-weight: 600;
-      color: #3fb950;
     }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #3fb950;
-      box-shadow: 0 0 8px #3fb950;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .rank-btn span.arrow { color: rgba(255, 255, 255, 0.45); font-size: 16px; }
 
-    .tab-page { display: none; flex-direction: column; gap: 14px; flex: 1; }
-    .tab-page.active { display: flex; }
-
-    .balance-card {
-      background: linear-gradient(145deg, #131b2b, #0e1420);
-      border: 1px solid #1f2d47;
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
+    /* Центральная монета */
+    .coin-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0;
+      position: relative;
     }
-    .balance-label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
-    .balance-value {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 6px;
-      color: #58a6ff;
-      font-variant-numeric: tabular-nums;
-    }
-    .hashrate { font-size: 12px; color: #3fb950; margin-top: 6px; }
-
-    .mine-btn-wrap { display: flex; justify-content: center; padding: 4px 0; }
-    .mine-btn {
-      width: 170px; height: 170px;
+    .coin-btn {
+      width: min(72vw, 276px);
+      height: min(72vw, 276px);
       border-radius: 50%;
-      border: 3px solid #2f81f7;
-      background: radial-gradient(circle at 30% 30%, #1f6feb, #0d2149);
-      color: #fff;
-      font-size: 20px; font-weight: 800;
+      border: none;
+      background: transparent;
       cursor: pointer;
-      box-shadow: 0 0 28px rgba(47, 129, 247, 0.35);
-      transition: transform 0.06s ease;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 4px;
-      user-select: none;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
+      outline: none;
     }
-    .mine-btn:active { transform: scale(0.94); }
-    .mine-btn span { font-size: 10px; font-weight: 500; color: #a5d6ff; }
+    .coin-btn:active { transform: scale(0.94); }
+    .coin-outer {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9f1ff 0%, #26a8ff 24%, #0066ff 55%, #7de2ff 82%, #0051d4 100%);
+      padding: 8px;
+      box-shadow:
+        0 0 50px rgba(0, 155, 255, 0.65),
+        0 0 110px rgba(0, 120, 255, 0.35),
+        inset 0 2px 8px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coin-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #5cc8ff 0%, #0b84ff 48%, #0052cc 88%, #003899 100%);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 0 10px 24px rgba(175, 236, 255, 0.55),
+        inset 0 -14px 26px rgba(0, 32, 110, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .coin-inner::before {
+      content: "";
+      position: absolute;
+      top: -18%;
+      left: -18%;
+      width: 75%;
+      height: 75%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 68%);
+      pointer-events: none;
+    }
+    .diamond-svg {
+      width: 58%;
+      height: 58%;
+      filter: drop-shadow(0 8px 14px rgba(0, 38, 120, 0.45));
+      z-index: 2;
+    }
 
     .float-text {
       position: fixed;
       pointer-events: none;
-      color: #58a6ff;
+      color: #ffffff;
       font-weight: 800;
-      font-size: 14px;
-      text-shadow: 0 0 10px rgba(88, 166, 255, 0.8);
+      font-size: 18px;
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.95);
       z-index: 500;
       transform: translate(-50%, -50%);
-      animation: floatUp 0.8s ease-out forwards;
+      animation: floatUp 0.85s ease-out forwards;
       white-space: nowrap;
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -120px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -135px) scale(1.15); }
     }
 
-    .terminal {
+    /* Нижний блок: молния + 2 вкладки (Главная / Ещё) */
+    .bottom-area {
+      display: flex;
+      flex-direction: column;
+      margin-top: auto;
+    }
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .energy-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 2px;
+      flex-shrink: 0;
+    }
+    .energy-bolt {
+      font-size: 26px;
+      filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.75));
+    }
+    .energy-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .energy-main { font-size: 19px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .energy-sub { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+
+    .glass-dock {
       flex: 1;
-      background: #06090f;
-      border: 1px solid #21262d;
+      max-width: 210px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 8px 4px;
+    }
+    .dock-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      padding: 2px 0;
+    }
+    .dock-btn.active { color: #ffffff; }
+    .dock-btn + .dock-btn::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      height: 64%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .dock-icon { font-size: 20px; line-height: 1.1; }
+    .dock-label { font-size: 11px; font-weight: 700; }
+
+    /* Меню «Ещё» */
+    .more-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .more-item {
+      background: rgba(12, 24, 52, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #fff;
+    }
+    .more-item:active { background: rgba(255, 255, 255, 0.14); }
+    .more-left { display: flex; align-items: center; gap: 12px; }
+    .more-icon { font-size: 24px; }
+    .more-title { font-size: 15px; font-weight: 700; }
+    .more-sub { font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-top: 2px; }
+
+    /* Терминал */
+    .terminal {
+      background: rgba(2, 7, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 12px;
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 11px; line-height: 1.45;
-      overflow-y: auto; max-height: 190px;
-      display: flex; flex-direction: column; gap: 2px;
+      font-size: 11px;
+      line-height: 1.5;
+      height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
     .terminal-title {
-      font-size: 11px; color: #6e7681;
-      margin-bottom: 4px; border-bottom: 1px solid #161b22; padding-bottom: 4px;
+      font-size: 10px; color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 4px;
     }
-    .log-scan { color: #8b949e; }
-    .log-hit { color: #3fb950; font-weight: 700; }
-    .log-sys { color: #58a6ff; }
+    .log-scan { color: rgba(255, 255, 255, 0.58); }
+    .log-hit { color: #4ce88a; font-weight: 700; }
+    .log-sys { color: #6ce0ff; }
 
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    .ctrl-btn {
-      flex: 1; min-width: 80px; padding: 11px 6px; border-radius: 10px;
-      border: 1px solid #30363d; background: #161b22;
-      color: #e6edf3; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .ctrl-btn.primary { background: #238636; border-color: #2ea043; }
-    .ctrl-btn.danger { background: #da3633; border-color: #f85149; }
-
-    /* Нижняя панель вкладок */
-    .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: #111622;
-      border-top: 1px solid #21262d;
+    /* Внутренние страницы */
+    .sub-header {
       display: flex;
-      padding: 8px 10px;
-      gap: 8px;
-      z-index: 80;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
     }
-    .nav-btn {
-      flex: 1;
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid #21262d;
-      background: #161b22;
-      color: #8b949e;
-      font-size: 12px;
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .nav-btn.active {
-      background: #1f6feb;
-      border-color: #388bfd;
-      color: #fff;
-    }
-
-    /* Карточки серверов и переводов */
-    .section-title { font-size: 18px; font-weight: 800; color: #fff; }
-    .server-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 14px;
+    .section-title { font-size: 20px; font-weight: 800; color: #fff; }
+    .glass-card {
+      background: rgba(12, 24, 52, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
       padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .server-card.active { border-color: #3fb950; }
+    .glass-card.active { border-color: #4ce88a; box-shadow: 0 0 18px rgba(76, 232, 138, 0.2); }
     .server-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
-    .server-desc { font-size: 12px; color: #8b949e; font-style: italic; line-height: 1.4; }
-    .server-stats { font-size: 12px; color: #58a6ff; }
-    .field-input {
-      width: 100%; padding: 10px 12px;
-      border-radius: 8px; border: 1px solid #30363d;
-      background: #0d1117; color: #fff; font-size: 14px;
+    .server-desc { font-size: 12px; color: rgba(255, 255, 255, 0.72); font-style: italic; line-height: 1.4; }
+    .server-stats { font-size: 12px; color: #6ce0ff; font-weight: 600; }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn.primary { background: linear-gradient(135deg, #1ea8ff, #0066ff); border-color: rgba(130, 215, 255, 0.6); }
+    .ctrl-btn.danger { background: rgba(235, 55, 55, 0.85); border-color: rgba(255, 120, 120, 0.6); }
+    .controls { display: flex; gap: 8px; }
+
+    .field-input, .modal input, .modal select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 10, 28, 0.75);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
     }
 
+    /* Модальные окна */
     .modal-bg {
       display: none;
       position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(2, 6, 18, 0.82);
+      backdrop-filter: blur(8px);
       align-items: center; justify-content: center;
-      padding: 14px; z-index: 100;
+      padding: 16px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%; max-width: 380px;
       max-height: 85vh;
       overflow-y: auto;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 16px;
+      background: rgba(12, 24, 52, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 18px;
       display: flex; flex-direction: column; gap: 10px;
     }
-    .modal h3 { font-size: 16px; color: #fff; }
-    .modal input, .modal select {
-      width: 100%; padding: 10px 12px;
-      border-radius: 8px; border: 1px solid #30363d;
-      background: #0d1117; color: #fff; font-size: 14px;
-    }
-    .modal-hint { font-size: 12px; color: #8b949e; line-height: 1.4; }
+    .modal h3 { font-size: 17px; color: #fff; }
+    .modal-hint { font-size: 12px; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
     .ref-box {
-      background: #0d1117; border: 1px solid #30363d;
-      border-radius: 8px; padding: 10px;
-      font-size: 12px; color: #58a6ff; word-break: break-all;
+      background: rgba(0, 10, 28, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 10px;
+      font-size: 12px; color: #6ce0ff; word-break: break-all;
     }
 
     .user-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
     .user-item {
-      background: #0d1117; border: 1px solid #30363d;
-      border-radius: 10px; padding: 10px;
+      background: rgba(0, 10, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; padding: 10px;
       display: flex; flex-direction: column; gap: 6px; font-size: 12px;
     }
-    .user-item.banned { border-color: #f85149; opacity: 0.8; }
+    .user-item.banned { border-color: #ff4d4f; opacity: 0.8; }
     .user-top { display: flex; justify-content: space-between; font-weight: 700; }
     .user-actions { display: flex; gap: 6px; }
     .mini-btn {
-      flex: 1; padding: 6px 8px; border-radius: 6px;
-      border: 1px solid #30363d; background: #21262d;
-      color: #e6edf3; font-size: 11px; font-weight: 600; cursor: pointer;
+      flex: 1; padding: 7px 8px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .mini-btn.ban { background: #da3633; border-color: #f85149; }
-    .mini-btn.unban { background: #238636; border-color: #2ea043; }
+    .mini-btn.ban { background: rgba(235, 55, 55, 0.8); }
+    .mini-btn.unban { background: rgba(40, 180, 90, 0.8); }
 
     #banScreen {
       display: none; position: fixed; inset: 0;
-      background: #0b0f17; z-index: 999;
+      background: #02050d; z-index: 999;
       flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 24px; gap: 12px;
     }
@@ -234,77 +433,268 @@
 </head>
 <body>
   <div id="banScreen">
-    <h2 style="color:#f85149;">🚫 Доступ ограничен</h2>
-    <p id="banReason" style="color:#8b949e; font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
-  </div>
-
-  <div class="header">
-    <div id="userTag">NODE: TON-PoW #04</div>
-    <div class="status-badge"><span class="dot" id="statusDot"></span><span id="statusText">SCANNING</span></div>
+    <h2 style="color:#ff4d4f;">🚫 Доступ ограничен</h2>
+    <p id="banReason" style="color:rgba(255,255,255,0.7); font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
   </div>
 
   <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
   <div class="tab-page active" id="pageMain">
-    <div class="balance-card">
-      <div class="balance-label">Добыто GRAM</div>
-      <div class="balance-value" id="balance">0.000000000 GRAM</div>
-      <div class="hashrate" id="hashrate">⚡ 25.0 MH/s • Newbie</div>
+    <div class="top-pill" id="openScannerBtn">
+      <span class="status-dot" id="statusDot"></span>
+      <span>Процесс майнинга</span>
     </div>
 
-    <div class="mine-btn-wrap">
-      <button class="mine-btn" id="mineBtn">
-        ⛏ MINE
-        <span id="clickRewardLabel">+0.000000001 GRAM</span>
+    <!-- Баннер активной дуэли -->
+    <div class="duel-banner" id="duelBanner">
+      <span id="duelBannerInfo">⚔️ Дуэль с @friend</span>
+      <span id="duelBannerTimer">⏱ 00:30 • 0 кликов</span>
+    </div>
+
+    <div class="balance-block">
+      <div class="balance-row">
+        <svg class="mini-coin" id="secretAdminTrigger" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="mc1" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#a8ecff"/>
+              <stop offset="50%" stop-color="#1496ff"/>
+              <stop offset="100%" stop-color="#0055dd"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#mc1)" stroke="#d6f5ff" stroke-width="2.5"/>
+          <path d="M21 22h22l8 10-19 20-19-20 8-10z" fill="#fff"/>
+          <path d="M32 24l2.4 5.6L40 32l-5.6 2.4L32 40l-2.4-5.6L24 32l5.6-2.4L32 24z" fill="#1496ff"/>
+        </svg>
+        <div class="balance-value" id="balance">0.000000000</div>
+      </div>
+
+      <button class="rank-btn" id="openServersFromRank">
+        <span>🏆</span>
+        <span id="rankServerName">Newbie</span>
+        <span class="arrow">›</span>
       </button>
     </div>
 
-    <div class="terminal" id="terminal">
-      <div class="terminal-title">LIVE ADDRESS SCANNER (PoW GIVER)</div>
+    <div class="coin-stage">
+      <button class="coin-btn" id="mineBtn" aria-label="Mine GRAM">
+        <div class="coin-outer">
+          <div class="coin-inner">
+            <svg class="diamond-svg" viewBox="0 0 120 120" fill="none">
+              <path d="M34 22H86C91 22 95 24 98 28L109 44C112 49 112 55 108 60L67 104C63 108 57 108 53 104L12 60C8 55 8 49 11 44L22 28C25 24 29 22 34 22Z" fill="#F2F8FF"/>
+              <path d="M68 35L74.5 52.5L92 59L74.5 65.5L68 83L61.5 65.5L44 59L61.5 52.5L68 35Z" fill="#0B84FF"/>
+            </svg>
+          </div>
+        </div>
+      </button>
     </div>
 
-    <div class="controls">
-      <button class="ctrl-btn primary" id="toggleBtn">⏸ Пауза</button>
-      <button class="ctrl-btn" id="refBtn">👥 Друзья</button>
-      <button class="ctrl-btn" id="withdrawBtn">💸 Вывод</button>
+    <div class="bottom-area">
+      <div class="bottom-row">
+        <div class="energy-box" id="toggleBtn" title="Нажми для паузы / запуска">
+          <span class="energy-bolt">⚡</span>
+          <div class="energy-text">
+            <span class="energy-main" id="hashValue">25.0</span>
+            <span class="energy-sub" id="hashSub">MH/s • ON</span>
+          </div>
+        </div>
+
+        <div class="glass-dock">
+          <button class="dock-btn active" id="navMain">
+            <span class="dock-icon">⛏</span>
+            <span class="dock-label">Главная</span>
+          </button>
+          <button class="dock-btn" id="navMore">
+            <span class="dock-icon">☰</span>
+            <span class="dock-label">Ещё</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: ПЕРЕВОДЫ -->
+  <!-- ВКЛАДКА 2: ЕЩЁ -->
+  <div class="tab-page" id="pageMore">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromMore">← Главная</button>
+      <div class="section-title">☰ Ещё</div>
+      <div style="width:82px;"></div>
+    </div>
+
+    <div class="more-grid">
+      <div class="more-item" id="menuDuels">
+        <div class="more-left">
+          <span class="more-icon">⚔️</span>
+          <div>
+            <div class="more-title">Соревнования</div>
+            <div class="more-sub">Брось другу вызов на ставку и время</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuStaking">
+        <div class="more-left">
+          <span class="more-icon">🏦</span>
+          <div>
+            <div class="more-title">Стейкинг</div>
+            <div class="more-sub">Вклады в GRAMine Stakers под процент</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuServers">
+        <div class="more-left">
+          <span class="more-icon">🚀</span>
+          <div>
+            <div class="more-title">Серверы</div>
+            <div class="more-sub">Прокачка железа и скорости добычи</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuTransfer">
+        <div class="more-left">
+          <span class="more-icon">🔁</span>
+          <div>
+            <div class="more-title">Переводы</div>
+            <div class="more-sub">Отправить GRAM другому игроку</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuFriends">
+        <div class="more-left">
+          <span class="more-icon">🧸</span>
+          <div>
+            <div class="more-title">Друзья</div>
+            <div class="more-sub">+0.1 GRAM за каждого приглашённого</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+
+      <div class="more-item" id="menuWithdraw">
+        <div class="more-left">
+          <span class="more-icon">💸</span>
+          <div>
+            <div class="more-title">Вывод GRAM</div>
+            <div class="more-sub">Заявка на TON-кошелёк (от 10 GRAM)</div>
+          </div>
+        </div>
+        <span style="opacity:0.5; font-size:18px;">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: СОРЕВНОВАНИЯ -->
+  <div class="tab-page" id="pageDuels">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromDuels">← Ещё</button>
+      <div class="section-title">⚔️ Соревнования</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Бросить вызов другу</div>
+      <div class="modal-hint" id="duelBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
+      <input type="text" class="field-input" id="duelTargetInput" placeholder="ID или @username друга" />
+      <input type="number" class="field-input" id="duelBetInput" step="0.01" placeholder="Ставка (мин. 0.01 GRAM)" />
+      <div class="controls">
+        <input type="number" class="field-input" id="duelTimeInput" min="1" placeholder="Время (напр. 30)" style="flex:1.4;" />
+        <select class="field-input" id="duelUnitSelect" style="flex:1;">
+          <option value="sec">Секунд</option>
+          <option value="min">Минут</option>
+        </select>
+      </div>
+      <button class="ctrl-btn primary" id="createDuelBtn">⚔️ Отправить вызов</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои дуэли</div>
+      <button class="back-btn" id="refreshDuelsBtn">🔄 Обновить</button>
+    </div>
+    <div id="duelsList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка дуэлей...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ПЕРЕВОДЫ -->
   <div class="tab-page" id="pageTransfer">
-    <div class="section-title">🔁 Перевод GRAM</div>
-    <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 GRAM). Получателю придёт уведомление в Telegram.</div>
-    <div class="server-card">
-      <div class="modal-hint" id="transferBalHint">Доступно: 0.000000 GRAM</div>
+    <div class="sub-header">
+      <button class="back-btn" id="backFromTransfer">← Ещё</button>
+      <div class="section-title">🔁 Переводы</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="glass-card">
+      <div class="modal-hint">Мгновенный перевод любому игроку по Telegram ID или @username (мин. 0.01 GRAM). Получателю придёт уведомление в Telegram.</div>
+      <div class="modal-hint" id="transferBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
       <input type="text" class="field-input" id="transferTargetInput" placeholder="ID или @username получателя" />
       <input type="number" class="field-input" id="transferAmountInput" step="0.01" placeholder="Сумма (GRAM)" />
       <button class="ctrl-btn primary" id="sendTransferBtn">🚀 Отправить GRAM</button>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: СЕРВЕРЫ -->
+  <!-- ВКЛАДКА 5: СЕРВЕРЫ -->
   <div class="tab-page" id="pageServers">
-    <div class="section-title">🖥 Прокачка серверов</div>
-    <div class="modal-hint">Улучшай железо, чтобы добывать больше GRAM в секунду.</div>
+    <div class="sub-header">
+      <button class="back-btn" id="backFromServers">← Ещё</button>
+      <div class="section-title">🚀 Серверы</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="modal-hint" style="margin-bottom:12px;">Улучшай железо, чтобы добывать больше GRAM в секунду.</div>
     <div id="serverList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
-  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="navMain">⛏ Главная</button>
-    <button class="nav-btn" id="navTransfer">🔁 Переводы</button>
-    <button class="nav-btn" id="navServers">🖥 Серверы</button>
+  <!-- ВКЛАДКА 6: СТЕЙКИНГ -->
+  <div class="tab-page" id="pageStaking">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromStaking">← Ещё</button>
+      <div class="section-title">🏦 Стейкинг</div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">GRAMine Stakers</div>
+      <div class="modal-hint">Передай GRAM команде на выбранный срок — по истечении времени монеты вернутся на баланс с процентом.</div>
+      <div class="modal-hint" id="stakeBalHint" style="color:#6ce0ff; font-weight:700;">Доступно: 0.000000 GRAM</div>
+      <select class="field-input" id="stakePlanSelect">
+        <option value="1h">1 час — +2%</option>
+        <option value="24h">24 часа — +10%</option>
+        <option value="3d">3 дня — +35%</option>
+        <option value="7d">7 дней — +85%</option>
+      </select>
+      <input type="number" class="field-input" id="stakeAmountInput" step="0.1" placeholder="Сумма вклада (мин. 0.1 GRAM)" />
+      <button class="ctrl-btn primary" id="createStakeBtn">🏦 Передать GRAMine Stakers</button>
+    </div>
+
+    <div class="controls" style="margin-bottom:10px; align-items:center;">
+      <div style="font-weight:700; font-size:14px; flex:1;">Мои вклады</div>
+      <button class="back-btn" id="refreshStakesBtn">🔄 Обновить</button>
+    </div>
+    <div id="stakesList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="modal-hint">Загрузка...</div>
+    </div>
+  </div>
+
+  <!-- Окно «Процесс майнинга» -->
+  <div class="modal-bg" id="scannerModal">
+    <div class="modal">
+      <h3>⚡ Процесс майнинга</h3>
+      <div class="terminal" id="terminal">
+        <div class="terminal-title">LIVE ADDRESS SCANNER (TON PoW GIVER)</div>
+      </div>
+      <button class="ctrl-btn primary" id="closeScanner">Свернуть</button>
+    </div>
   </div>
 
   <!-- Окно рефералов -->
   <div class="modal-bg" id="refModal">
     <div class="modal">
-      <h3>👥 Приглашай друзей</h3>
-      <div class="modal-hint">
-        Получай <b>+0.1 GRAM</b> за каждого нового друга, который запустит майнер по твоей ссылке.
-      </div>
-      <div class="modal-hint" id="refStats" style="color:#3fb950; font-weight:700;">
-        Приглашено: 0 чел. • Заработано: 0.0 GRAM
-      </div>
+      <h3>🧸 Приглашай друзей</h3>
+      <div class="modal-hint">Получай <b>+0.1 GRAM</b> за каждого нового друга, который запустит майнер по твоей ссылке.</div>
+      <div class="modal-hint" id="refStats" style="color:#4ce88a; font-weight:700;">Приглашено: 0 чел. • Заработано: 0.0 GRAM</div>
       <div class="ref-box" id="refLinkBox">https://t.me/...</div>
       <div class="controls">
         <button class="ctrl-btn" id="copyRefBtn">📋 Копировать</button>
@@ -391,69 +781,47 @@
     // ==========================================
     // НАСТРОЙКИ
     // ==========================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec"; // <-- СЮДА ссылку из Google Apps Script
-    const BOT_USERNAME = "gramine9484bot"; // <-- Например: my_gram_miner_bot
-    const ADMIN_PASSWORD = "23546"; // <-- СЮДА пароль (должен совпадать с Apps Script)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec";
+    const BOT_USERNAME = "gramine9484bot";
+    const ADMIN_PASSWORD = "23546";
 
-    // Поменяй false на true, чтобы открыть вкладку «Серверы» для всех игроков:
+    // Поменяй false на true, чтобы открыть вкладки для всех игроков:
     const SERVERS_TAB_OPEN = false;
+    const STAKING_OPEN = false;
 
     const MIN_WITHDRAW = 10;
     const REF_BONUS = 0.1;
 
-    // Только админ (доступ к закрытой вкладке «Серверы» и тестовым серверам Lv.3/Lv.4)
-    const ADMIN_IDS = ["6984423889"];
+    // Только админ (админ-панель, закрытые вкладки и тестовые серверы)
+    const ADMIN_IDS = ["6984423889", "local_test"];
 
     // Белый список (только отключение антикликера)
     const WHITELIST_IDS = ["6984423889", "local_test", "8400714807"];
 
-    // Список серверов
     const SERVERS = [
       {
-        level: 1,
-        name: "Newbie",
+        level: 1, name: "Newbie",
         desc: "Старый ноутбук из 2012-го, который греется от открытого блокнота. Главное — не чихать рядом.",
-        price: 0,
-        hashMin: 23,
-        hashMax: 27,
-        clickReward: 0.000000002,
-        minAuto: 0.000010,
-        maxAuto: 0.000040
+        price: 0, hashMin: 23, hashMax: 27,
+        clickReward: 0.000000002, minAuto: 0.000010, maxAuto: 0.000040
       },
       {
-        level: 2,
-        name: "Newbie 2.0",
+        level: 2, name: "Newbie 2.0",
         desc: "Тот же ноутбук, но на подставке из учебников и с обдувом от настольного вентилятора. Копает в 2 раза бодрее!",
-        price: 2.50,
-        hashMin: 48,
-        hashMax: 56,
-        clickReward: 0.000005,
-        minAuto: 0.000020,
-        maxAuto: 0.000080
+        price: 2.50, hashMin: 48, hashMax: 56,
+        clickReward: 0.000005, minAuto: 0.000020, maxAuto: 0.000080
       },
       {
-        level: 3,
-        name: "Балконная ферма",
+        level: 3, name: "Балконная ферма",
         desc: "Три б/у видеокарты на деревянной табуретке. Соседи думают, что у тебя дома взлетает Боинг, зато зимой батареи можно не включать.",
-        price: 0,
-        comingSoon: true,
-        hashMin: 110,
-        hashMax: 130,
-        clickReward: 0.00001,
-        minAuto: 0.000040,
-        maxAuto: 0.000160
+        price: 0, comingSoon: true, hashMin: 110, hashMax: 130,
+        clickReward: 0.00001, minAuto: 0.000040, maxAuto: 0.000160
       },
       {
-        level: 4,
-        name: "Квантовый тостер",
+        level: 4, name: "Квантовый тостер",
         desc: "Секретная разработка из гаража. Питается напрямую от городской подстанции и поджаривает хлеб параллельно с майнингом.",
-        price: 0,
-        comingSoon: true,
-        hashMin: 280,
-        hashMax: 320,
-        clickReward: 0.00005,
-        minAuto: 0.000080,
-        maxAuto: 0.000320
+        price: 0, comingSoon: true, hashMin: 280, hashMax: 320,
+        clickReward: 0.00005, minAuto: 0.000080, maxAuto: 0.000320
       }
     ];
 
@@ -466,12 +834,12 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#02050d");
       startParam = tg.initDataUnsafe?.start_param || "";
       if (tg.initDataUnsafe?.user) {
         const u = tg.initDataUnsafe.user;
         tgUser.id = String(u.id);
         tgUser.username = u.username ? `@${u.username}` : (u.first_name || "User");
-        document.getElementById("userTag").textContent = `NODE: ${tgUser.username}`;
       }
     }
 
@@ -484,22 +852,31 @@
     let targetHit = randomTarget();
     let editingUserId = null;
 
+    let activeDuel = null;
+    let serverTimeOffset = 0;
+
     const balanceEl = document.getElementById("balance");
+    const rankServerName = document.getElementById("rankServerName");
     const terminalEl = document.getElementById("terminal");
     const mineBtn = document.getElementById("mineBtn");
     const toggleBtn = document.getElementById("toggleBtn");
-    const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
-    const hashrateEl = document.getElementById("hashrate");
-    const clickRewardLabel = document.getElementById("clickRewardLabel");
+    const hashValueEl = document.getElementById("hashValue");
+    const hashSubEl = document.getElementById("hashSub");
+    const duelBanner = document.getElementById("duelBanner");
+    const duelBannerInfo = document.getElementById("duelBannerInfo");
+    const duelBannerTimer = document.getElementById("duelBannerTimer");
+
+    function formatGram(val) {
+      return val.toFixed(9).replace(/0+$/, "").replace(/\.$/, "");
+    }
 
     function getCurrentServer() {
       return SERVERS.find(s => s.level === serverLevel) || SERVERS[0];
     }
 
     function updateServerUI() {
-      const srv = getCurrentServer();
-      clickRewardLabel.textContent = `+${srv.clickReward.toFixed(9)} GRAM`;
+      rankServerName.textContent = getCurrentServer().name;
       localStorage.setItem("gram_server_level", String(serverLevel));
     }
 
@@ -535,25 +912,27 @@
       return prefix + body;
     }
 
+    function addLog(text, className) {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      terminalEl.appendChild(line);
+      while (terminalEl.children.length > 35) terminalEl.removeChild(terminalEl.children[1]);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    }
+
     function updateBalanceUI() {
-      balanceEl.textContent = balance.toFixed(9) + " GRAM";
+      balanceEl.textContent = balance.toFixed(9);
       localStorage.setItem("gram_balance", balance.toFixed(9));
     }
 
     async function triggerAutoBan(reason) {
       isMining = false;
-      document.getElementById("banReason").textContent =
-        "Аккаунт заблокирован автоматически: " + reason;
+      document.getElementById("banReason").textContent = "Аккаунт заблокирован автоматически: " + reason;
       document.getElementById("banScreen").classList.add("open");
-
       if (SCRIPT_URL.startsWith("http")) {
         try {
-          await apiCall({
-            action: "admin_update",
-            password: ADMIN_PASSWORD,
-            targetId: tgUser.id,
-            banned: true
-          });
+          await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, banned: true });
         } catch (e) {}
       }
     }
@@ -591,45 +970,387 @@
       }
     }
 
-    function addLog(text, className) {
-      const line = document.createElement("div");
-      line.className = className;
-      line.textContent = text;
-      terminalEl.appendChild(line);
-      while (terminalEl.children.length > 26) terminalEl.removeChild(terminalEl.children[1]);
+    // === ОКНО «ПРОЦЕСС МАЙНИНГА» ===
+    const scannerModal = document.getElementById("scannerModal");
+    document.getElementById("openScannerBtn").addEventListener("click", () => {
+      scannerModal.classList.add("open");
       terminalEl.scrollTop = terminalEl.scrollHeight;
-    }
-
-    // === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ВНИЗУ ===
-    const pageMain = document.getElementById("pageMain");
-    const pageTransfer = document.getElementById("pageTransfer");
-    const pageServers = document.getElementById("pageServers");
-    const navMain = document.getElementById("navMain");
-    const navTransfer = document.getElementById("navTransfer");
-    const navServers = document.getElementById("navServers");
-
-    function openTab(page, navBtn) {
-      [pageMain, pageTransfer, pageServers].forEach(p => p.classList.remove("active"));
-      [navMain, navTransfer, navServers].forEach(b => b.classList.remove("active"));
-      page.classList.add("active");
-      navBtn.classList.add("active");
-    }
-
-    navMain.addEventListener("click", () => openTab(pageMain, navMain));
-
-    navTransfer.addEventListener("click", () => {
-      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
-      openTab(pageTransfer, navTransfer);
     });
+    document.getElementById("closeScanner").addEventListener("click", () => scannerModal.classList.remove("open"));
 
-    navServers.addEventListener("click", () => {
+    // === НАВИГАЦИЯ (Главная и Ещё) ===
+    const pages = {
+      main: document.getElementById("pageMain"),
+      more: document.getElementById("pageMore"),
+      duels: document.getElementById("pageDuels"),
+      transfer: document.getElementById("pageTransfer"),
+      servers: document.getElementById("pageServers"),
+      staking: document.getElementById("pageStaking")
+    };
+
+    function openPage(name) {
+      Object.values(pages).forEach(p => p.classList.remove("active"));
+      pages[name].classList.add("active");
+    }
+
+    function tryOpenServers() {
       const isAdmin = ADMIN_IDS.includes(tgUser.id);
       if (!SERVERS_TAB_OPEN && !isAdmin) {
         return showNotice("🔒 Вкладка «Серверы» откроется только в 17:00.");
       }
       renderServers();
-      openTab(pageServers, navServers);
+      openPage("servers");
+    }
+
+    document.getElementById("navMain").addEventListener("click", () => openPage("main"));
+    document.getElementById("navMore").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
+    document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
+    document.getElementById("backFromStaking").addEventListener("click", () => openPage("more"));
+    document.getElementById("openServersFromRank").addEventListener("click", tryOpenServers);
+
+    // Пункты меню «Ещё»
+    document.getElementById("menuDuels").addEventListener("click", () => {
+      document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("duels");
+      loadDuels();
     });
+    document.getElementById("menuStaking").addEventListener("click", () => {
+      const isAdmin = ADMIN_IDS.includes(tgUser.id);
+      if (!STAKING_OPEN && !isAdmin) {
+        return showNotice("🔒 Раздел «Стейкинг» пока доступен только команде GRAMine Stakers.");
+      }
+      document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("staking");
+      loadStakes();
+    });
+    document.getElementById("menuServers").addEventListener("click", tryOpenServers);
+    document.getElementById("menuTransfer").addEventListener("click", () => {
+      document.getElementById("transferBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+      openPage("transfer");
+    });
+    document.getElementById("menuFriends").addEventListener("click", () => {
+      document.getElementById("refLinkBox").textContent = getRefLink();
+      const totalBonus = (refCount * REF_BONUS).toFixed(1);
+      document.getElementById("refStats").textContent = `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} GRAM`;
+      refModal.classList.add("open");
+    });
+    document.getElementById("menuWithdraw").addEventListener("click", () => {
+      document.getElementById("withdrawHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
+      withdrawModal.classList.add("open");
+    });
+
+    // === СТЕЙКИНГ (GRAMine Stakers) ===
+    async function loadStakes() {
+      const listEl = document.getElementById("stakesList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы стейкинга.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "stake_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+        if (!res.stakes.length) {
+          listEl.innerHTML = '<div class="modal-hint">Активных вкладов пока нет.</div>';
+          return;
+        }
+        const nowServer = res.serverNow || Date.now();
+        listEl.innerHTML = "";
+        res.stakes.forEach(st => {
+          const leftSec = Math.max(0, Math.ceil((st.endTime - nowServer) / 1000));
+          const hrs = Math.floor(leftSec / 3600);
+          const mins = Math.floor((leftSec % 3600) / 60);
+          const timeLeft = leftSec > 0 ? `⏱ Осталось: ${hrs}ч ${mins}м` : "⏳ Выплата...";
+          const statusHtml = st.status === "completed"
+            ? `<span style="color:#4ce88a;">✅ Выплачено</span>`
+            : `<span style="color:#ffd166;">${timeLeft}</span>`;
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (st.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>🏦 ${st.amount} GRAM (+${st.percent}%)</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">К получению: ${st.payout.toFixed(6)} GRAM</div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки вкладов.</div>';
+      }
+    }
+
+    document.getElementById("refreshStakesBtn").addEventListener("click", loadStakes);
+
+    document.getElementById("createStakeBtn").addEventListener("click", async () => {
+      const planId = document.getElementById("stakePlanSelect").value;
+      const amount = parseFloat(document.getElementById("stakeAmountInput").value);
+      const btn = document.getElementById("createStakeBtn");
+
+      if (isNaN(amount) || amount < 0.1) return showNotice("Минимальная сумма стейкинга: 0.1 GRAM.");
+      if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true;
+      btn.textContent = "Оформление...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "stake_create",
+          userId: tgUser.id,
+          planId: planId,
+          amount: amount,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("stakeBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("stakeAmountInput").value = "";
+          showNotice(`✅ ${amount} GRAM переданы в GRAMine Stakers!`);
+          loadStakes();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось оформить вклад"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🏦 Передать GRAMine Stakers";
+      }
+    });
+
+    // === СОРЕВНОВАНИЯ (ДУЭЛИ) ===
+    async function loadDuels() {
+      const listEl = document.getElementById("duelsList");
+      if (!SCRIPT_URL.startsWith("http")) {
+        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL для работы соревнований.</div>';
+        return;
+      }
+      listEl.innerHTML = '<div class="modal-hint">Загрузка...</div>';
+      try {
+        const res = await apiCall({ action: "duel_list", userId: tgUser.id });
+        if (!res.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${res.error}</div>`; return; }
+
+        if (res.serverNow) serverTimeOffset = res.serverNow - Date.now();
+
+        const act = res.duels.find(d => d.status === "active");
+        if (act) {
+          const isChallenger = act.challengerId === tgUser.id;
+          const savedClicks = (activeDuel && activeDuel.duelId === act.duelId) ? activeDuel.clicks : 0;
+          const serverClicks = isChallenger ? act.challengerClicks : act.opponentClicks;
+          activeDuel = {
+            duelId: act.duelId,
+            opponentName: isChallenger ? act.opponentName : act.challengerName,
+            endTime: act.endTime,
+            bet: act.bet,
+            clicks: Math.max(savedClicks, serverClicks)
+          };
+          duelBanner.classList.add("active");
+          duelBannerInfo.textContent = `⚔️ Дуэль с ${activeDuel.opponentName} (${activeDuel.bet} GRAM)`;
+        } else {
+          activeDuel = null;
+          duelBanner.classList.remove("active");
+        }
+
+        if (!res.duels.length) {
+          listEl.innerHTML = '<div class="modal-hint">Пока нет вызовов. Брось вызов другу выше!</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        res.duels.forEach(d => {
+          const isChallenger = d.challengerId === tgUser.id;
+          const otherName = isChallenger ? d.opponentName : d.challengerName;
+          const timeText = d.durationSec >= 60 && d.durationSec % 60 === 0
+            ? `${d.durationSec / 60} мин` : `${d.durationSec} сек`;
+
+          let statusHtml = "";
+          let actionHtml = "";
+
+          if (d.status === "pending") {
+            if (isChallenger) {
+              statusHtml = `<span style="color:#ffd166;">⏳ Ждём ответа</span>`;
+              actionHtml = `<button class="ctrl-btn danger" data-duel-act="cancel" data-id="${d.duelId}">Отменить вызов</button>`;
+            } else {
+              statusHtml = `<span style="color:#4ce88a;">🔥 Входящий вызов!</span>`;
+              actionHtml = `
+                <div class="controls">
+                  <button class="ctrl-btn primary" data-duel-act="accept" data-id="${d.duelId}">✅ Принять</button>
+                  <button class="ctrl-btn danger" data-duel-act="decline" data-id="${d.duelId}">❌ Отклонить</button>
+                </div>`;
+            }
+          } else if (d.status === "active") {
+            statusHtml = `<span style="color:#ff7b54;">⚔️ ИДЁТ ДУЭЛЬ</span>`;
+            actionHtml = `<button class="ctrl-btn primary" id="goMineDuelBtn">⛏ Перейти и кликать!</button>`;
+          } else if (d.status === "finished") {
+            const myClicks = isChallenger ? d.challengerClicks : d.opponentClicks;
+            const oppClicks = isChallenger ? d.opponentClicks : d.challengerClicks;
+            if (d.winnerId === "draw") {
+              statusHtml = `<span style="color:#6ce0ff;">🤝 Ничья (${myClicks} : ${oppClicks})</span>`;
+            } else if (d.winnerId === tgUser.id) {
+              statusHtml = `<span style="color:#4ce88a;">🏆 Победа! (${myClicks} : ${oppClicks})</span>`;
+            } else {
+              statusHtml = `<span style="color:#ff6b6b;">😔 Поражение (${myClicks} : ${oppClicks})</span>`;
+            }
+          } else if (d.status === "declined") {
+            statusHtml = `<span style="opacity:0.6;">❌ Отклонён</span>`;
+          } else {
+            statusHtml = `<span style="opacity:0.6;">🚫 Отменён</span>`;
+          }
+
+          const card = document.createElement("div");
+          card.className = "glass-card" + (d.status === "active" ? " active" : "");
+          card.innerHTML = `
+            <div class="server-head">
+              <span>⚔️ vs ${otherName}</span>
+              ${statusHtml}
+            </div>
+            <div class="server-stats">Ставка: ${d.bet} GRAM • Время: ${timeText}</div>
+            ${actionHtml}
+          `;
+          listEl.appendChild(card);
+        });
+
+        const goBtn = document.getElementById("goMineDuelBtn");
+        if (goBtn) goBtn.addEventListener("click", () => openPage("main"));
+
+        listEl.querySelectorAll("[data-duel-act]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const decision = btn.dataset.duelAct;
+            const duelId = btn.dataset.id;
+            btn.disabled = true;
+            const toSend = pendingEarned;
+            pendingEarned = 0;
+            try {
+              const r = await apiCall({
+                action: "duel_respond",
+                userId: tgUser.id,
+                duelId: duelId,
+                decision: decision,
+                earned: toSend
+              });
+              if (r.ok) {
+                if (r.balance !== undefined) {
+                  balance = parseFloat(r.balance) + pendingEarned;
+                  updateBalanceUI();
+                }
+                await loadDuels();
+                if (decision === "accept") {
+                  showNotice("🔥 Дуэль началась! Кликай по монете на Главной!");
+                  openPage("main");
+                }
+              } else {
+                pendingEarned += toSend;
+                showNotice("Ошибка: " + (r.error || "не удалось выполнить"));
+                loadDuels();
+              }
+            } catch (e) {
+              pendingEarned += toSend;
+              showNotice("Ошибка сети.");
+              loadDuels();
+            }
+          });
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки дуэлей.</div>';
+      }
+    }
+
+    document.getElementById("refreshDuelsBtn").addEventListener("click", loadDuels);
+
+    document.getElementById("createDuelBtn").addEventListener("click", async () => {
+      const target = document.getElementById("duelTargetInput").value.trim();
+      const bet = parseFloat(document.getElementById("duelBetInput").value);
+      const timeVal = parseInt(document.getElementById("duelTimeInput").value);
+      const unit = document.getElementById("duelUnitSelect").value;
+      const btn = document.getElementById("createDuelBtn");
+
+      if (!target) return showNotice("Введите ID или @username друга.");
+      if (isNaN(bet) || bet < 0.01) return showNotice("Минимальная ставка: 0.01 GRAM.");
+      if (bet > balance) return showNotice("Недостаточно GRAM для ставки.");
+      if (isNaN(timeVal) || timeVal < 1) return showNotice("Введите корректное время.");
+
+      const durationSec = unit === "min" ? timeVal * 60 : timeVal;
+      if (durationSec < 10 || durationSec > 3600) {
+        return showNotice("Время дуэли должно быть от 10 секунд до 60 минут.");
+      }
+      if (!SCRIPT_URL.startsWith("http")) return showNotice("Не настроен SCRIPT_URL.");
+
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      const toSend = pendingEarned;
+      pendingEarned = 0;
+
+      try {
+        const res = await apiCall({
+          action: "duel_create",
+          userId: tgUser.id,
+          target: target,
+          bet: bet,
+          durationSec: durationSec,
+          earned: toSend
+        });
+        if (res.ok) {
+          balance = (parseFloat(res.balance) || 0) + pendingEarned;
+          updateBalanceUI();
+          document.getElementById("duelBalHint").textContent = `Доступно: ${balance.toFixed(6)} GRAM`;
+          document.getElementById("duelTargetInput").value = "";
+          document.getElementById("duelBetInput").value = "";
+          document.getElementById("duelTimeInput").value = "";
+          showNotice("⚔️ Вызов отправлен другу! Ждём, пока он примет.");
+          loadDuels();
+        } else {
+          pendingEarned += toSend;
+          showNotice("Ошибка: " + (res.error || "не удалось создать вызов"));
+        }
+      } catch (e) {
+        pendingEarned += toSend;
+        showNotice("Ошибка сети.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚔️ Отправить вызов";
+      }
+    });
+
+    setInterval(async () => {
+      if (!activeDuel) return;
+      const nowServer = Date.now() + serverTimeOffset;
+      const leftMs = activeDuel.endTime - nowServer;
+      if (leftMs <= 0) {
+        duelBannerTimer.textContent = `🏁 Подсчёт... • ${activeDuel.clicks} кликов`;
+        const finishedId = activeDuel.duelId;
+        const finalClicks = activeDuel.clicks;
+        activeDuel = null;
+        if (SCRIPT_URL.startsWith("http")) {
+          await apiCall({ action: "duel_sync", userId: tgUser.id, duelId: finishedId, clicks: finalClicks });
+          setTimeout(() => {
+            duelBanner.classList.remove("active");
+            syncWithServer();
+            loadDuels();
+          }, 2500);
+        }
+      } else {
+        const sec = Math.ceil(leftMs / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        duelBannerTimer.textContent = `⏱ ${m}:${s} • ${activeDuel.clicks} кл.`;
+      }
+    }, 500);
+
+    setInterval(() => {
+      if (activeDuel && SCRIPT_URL.startsWith("http")) {
+        apiCall({ action: "duel_sync", userId: tgUser.id, duelId: activeDuel.duelId, clicks: activeDuel.clicks }).catch(() => {});
+      }
+    }, 4000);
 
     // === ПЕРЕВОД GRAM ===
     document.getElementById("sendTransferBtn").addEventListener("click", async () => {
@@ -686,13 +1407,13 @@
         const isOwned = serverLevel >= s.level;
         const isCurrent = serverLevel === s.level;
         const card = document.createElement("div");
-        card.className = "server-card" + (isCurrent ? " active" : "");
+        card.className = "glass-card" + (isCurrent ? " active" : "");
 
         let btnHtml = "";
         if (isCurrent) {
           btnHtml = `<button class="ctrl-btn primary" disabled>✅ Активен</button>`;
         } else if (s.comingSoon && !isAdmin) {
-          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.6; cursor:not-allowed;">⏳ СКОРО</button>`;
+          btnHtml = `<button class="ctrl-btn" disabled style="opacity:0.55; cursor:not-allowed;">⏳ СКОРО</button>`;
         } else if (s.comingSoon && isAdmin) {
           btnHtml = `<button class="ctrl-btn primary" data-admin-srv="${s.level}">🛠 Включить (Админ)</button>`;
         } else if (isOwned) {
@@ -703,11 +1424,11 @@
 
         card.innerHTML = `
           <div class="server-head">
-            <span>🖥 ${s.name}</span>
-            <span style="color:#3fb950;">${s.hashMin}–${s.hashMax} MH/s</span>
+            <span>🚀 ${s.name}</span>
+            <span style="color:#4ce88a;">${s.hashMin}–${s.hashMax} MH/s</span>
           </div>
           <div class="server-desc">${s.desc}</div>
-          <div class="server-stats">Клик: +${s.clickReward.toFixed(9)} GRAM • Автоподбор: x${s.level}</div>
+          <div class="server-stats">Клик: +${formatGram(s.clickReward)} GRAM • Автоподбор: x${s.level}</div>
           ${btnHtml}
         `;
         list.appendChild(card);
@@ -718,9 +1439,7 @@
           const targetLvl = parseInt(btn.dataset.buy);
           const srv = SERVERS.find(x => x.level === targetLvl);
           if (!srv) return;
-          if (balance < srv.price) {
-            return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
-          }
+          if (balance < srv.price) return showNotice(`Недостаточно GRAM! Нужно ${srv.price.toFixed(2)} GRAM.`);
 
           btn.disabled = true;
           btn.textContent = "Покупка...";
@@ -737,12 +1456,7 @@
           const toSend = pendingEarned;
           pendingEarned = 0;
           try {
-            const res = await apiCall({
-              action: "buy_server",
-              userId: tgUser.id,
-              level: targetLvl,
-              earned: toSend
-            });
+            const res = await apiCall({ action: "buy_server", userId: tgUser.id, level: targetLvl, earned: toSend });
             if (res.ok) {
               balance = (parseFloat(res.balance) || 0) + pendingEarned;
               serverLevel = parseInt(res.serverLevel);
@@ -758,7 +1472,7 @@
             }
           } catch (e) {
             pendingEarned += toSend;
-            showNotice("Ошибка сети. Попробуйте позже.");
+            showNotice("Ошибка сети.");
             renderServers();
           }
         });
@@ -771,20 +1485,15 @@
           updateServerUI();
           renderServers();
           if (SCRIPT_URL.startsWith("http")) {
-            await apiCall({
-              action: "admin_update",
-              password: ADMIN_PASSWORD,
-              targetId: tgUser.id,
-              serverLevel: targetLvl
-            });
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
           }
-          addLog(`[SYS] Админ-режим: активирован сервер Lv.${targetLvl}`, "log-sys");
+          addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
           showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
         });
       });
     }
 
-    // === ЗАЩИТА ОТ АВТОКЛИКЕРА (>21 клик/сек = автобан) ===
+    // === КЛИК + АНТИКЛИКЕР (>21 клик/сек = автобан) ===
     let clickTimes = [];
     let lastClickPos = { x: -1, y: -1, sameCount: 0 };
 
@@ -792,27 +1501,20 @@
       const isWhitelisted = WHITELIST_IDS.includes(tgUser.id);
 
       if (!isWhitelisted) {
-        if (!e.isTrusted) {
-          triggerAutoBan("обнаружен скрипт автокликера.");
-          return;
-        }
+        if (!e.isTrusted) { triggerAutoBan("обнаружен скрипт автокликера."); return; }
         const now = Date.now();
         clickTimes.push(now);
         clickTimes = clickTimes.filter(t => now - t < 1000);
-        if (clickTimes.length > 21) {
-          triggerAutoBan("превышена допустимая скорость кликов (автокликер).");
-          return;
-        }
+        if (clickTimes.length > 21) { triggerAutoBan("превышена допустимая скорость кликов (автокликер)."); return; }
         if (e.clientX === lastClickPos.x && e.clientY === lastClickPos.y) {
           lastClickPos.sameCount++;
-          if (lastClickPos.sameCount >= 15) {
-            triggerAutoBan("клики в одну и ту же точку (автокликер).");
-            return;
-          }
+          if (lastClickPos.sameCount >= 15) { triggerAutoBan("клики в одну и ту же точку (автокликер)."); return; }
         } else {
           lastClickPos = { x: e.clientX, y: e.clientY, sameCount: 1 };
         }
       }
+
+      if (activeDuel) activeDuel.clicks++;
 
       const srv = getCurrentServer();
       balance += srv.clickReward;
@@ -822,51 +1524,31 @@
 
       const floatEl = document.createElement("div");
       floatEl.className = "float-text";
-      floatEl.textContent = `+${srv.clickReward.toFixed(9)} GRAM`;
+      floatEl.textContent = `+${formatGram(srv.clickReward)}`;
 
       const rect = mineBtn.getBoundingClientRect();
-      const x = e.clientX || (rect.left + rect.width / 2);
-      const y = e.clientY || (rect.top + rect.height / 2);
-
-      floatEl.style.left = x + "px";
-      floatEl.style.top = y + "px";
+      floatEl.style.left = (e.clientX || (rect.left + rect.width / 2)) + "px";
+      floatEl.style.top = (e.clientY || (rect.top + rect.height / 2)) + "px";
       document.body.appendChild(floatEl);
-      setTimeout(() => floatEl.remove(), 800);
+      setTimeout(() => floatEl.remove(), 850);
     });
 
     toggleBtn.addEventListener("click", () => {
       isMining = !isMining;
-      toggleBtn.textContent = isMining ? "⏸ Пауза" : "▶ Запустить";
-      toggleBtn.classList.toggle("primary", isMining);
-      statusText.textContent = isMining ? "SCANNING" : "PAUSED";
-      statusDot.style.background = isMining ? "#3fb950" : "#f85149";
+      statusDot.classList.toggle("paused", !isMining);
+      hashSubEl.textContent = isMining ? "MH/s • ON" : "PAUSED";
+      if (!isMining) hashValueEl.textContent = "0.0";
       addLog(isMining ? "[SYS] Поток майнинга возобновлен" : "[SYS] Поток приостановлен", "log-sys");
     });
 
     // === РЕФЕРАЛЬНАЯ СИСТЕМА ===
     const refModal = document.getElementById("refModal");
-    function getRefLink() {
-      return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`;
-    }
-
-    document.getElementById("refBtn").addEventListener("click", () => {
-      document.getElementById("refLinkBox").textContent = getRefLink();
-      const totalBonus = (refCount * REF_BONUS).toFixed(1);
-      document.getElementById("refStats").textContent =
-        `Приглашено: ${refCount} чел. • Заработано: ${totalBonus} GRAM`;
-      refModal.classList.add("open");
-    });
+    function getRefLink() { return `https://t.me/${BOT_USERNAME}?startapp=${tgUser.id}`; }
     document.getElementById("closeRef").addEventListener("click", () => refModal.classList.remove("open"));
-
     document.getElementById("copyRefBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(getRefLink());
-        showNotice("Реферальная ссылка скопирована!");
-      } catch (e) {
-        showNotice("Скопируйте ссылку вручную из поля выше.");
-      }
+      try { await navigator.clipboard.writeText(getRefLink()); showNotice("Реферальная ссылка скопирована!"); }
+      catch (e) { showNotice("Скопируйте ссылку вручную из поля выше."); }
     });
-
     document.getElementById("shareRefBtn").addEventListener("click", () => {
       const shareText = encodeURIComponent("⛏ Запускай облачный майнер GRAM вместе со мной!");
       const shareUrl = encodeURIComponent(getRefLink());
@@ -877,29 +1559,15 @@
 
     // === ВЫВОД СРЕДСТВ ===
     const withdrawModal = document.getElementById("withdrawModal");
-    document.getElementById("withdrawBtn").addEventListener("click", () => {
-      document.getElementById("withdrawHint").textContent =
-        `Доступно: ${balance.toFixed(6)} GRAM (мин. ${MIN_WITHDRAW} GRAM)`;
-      withdrawModal.classList.add("open");
-    });
     document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
-
     document.getElementById("sendWithdraw").addEventListener("click", async () => {
       const wallet = document.getElementById("walletInput").value.trim();
       const amount = parseFloat(document.getElementById("amountInput").value);
-
       if (!wallet || wallet.length < 20) return showNotice("Введите корректный TON-кошелек.");
       if (isNaN(amount) || amount < MIN_WITHDRAW) return showNotice(`Минимальный вывод: ${MIN_WITHDRAW} GRAM.`);
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
-
       try {
-        const res = await apiCall({
-          action: "withdraw",
-          userId: tgUser.id,
-          username: tgUser.username,
-          wallet: wallet,
-          amount: amount.toFixed(6)
-        });
+        const res = await apiCall({ action: "withdraw", userId: tgUser.id, username: tgUser.username, wallet, amount: amount.toFixed(6) });
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           updateBalanceUI();
@@ -913,17 +1581,18 @@
       }
     });
 
-    // === АДМИН-ПАНЕЛЬ ===
+    // === СКРЫТАЯ АДМИН-ПАНЕЛЬ (7 быстрых тапов по синей монетке у баланса, строго ADMIN_IDS) ===
     let adminTaps = 0, tapTimer = null;
     const adminModal = document.getElementById("adminModal");
     const passwordModal = document.getElementById("passwordModal");
     const adminPassInput = document.getElementById("adminPassInput");
 
-    document.getElementById("userTag").addEventListener("click", () => {
+    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
+      if (!ADMIN_IDS.includes(tgUser.id)) return;
       adminTaps++;
       clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { adminTaps = 0; }, 1500);
-      if (adminTaps >= 5) {
+      tapTimer = setTimeout(() => { adminTaps = 0; }, 1600);
+      if (adminTaps >= 7) {
         adminTaps = 0;
         adminPassInput.value = "";
         passwordModal.classList.add("open");
@@ -936,9 +1605,7 @@
       if (adminPassInput.value === ADMIN_PASSWORD) {
         passwordModal.classList.remove("open");
         adminModal.classList.add("open");
-      } else {
-        showNotice("Неверный пароль.");
-      }
+      } else { showNotice("Неверный пароль."); }
     });
 
     const tabSelf = document.getElementById("tabSelf");
@@ -961,31 +1628,17 @@
       pendingEarned = 0;
       updateBalanceUI();
       if (SCRIPT_URL.startsWith("http")) {
-        await apiCall({
-          action: "admin_update",
-          password: ADMIN_PASSWORD,
-          targetId: tgUser.id,
-          newBalance: newBal
-        });
+        await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, newBalance: newBal });
       }
     }
 
     document.getElementById("closeAdmin").addEventListener("click", () => adminModal.classList.remove("open"));
     document.getElementById("adminSetBalance").addEventListener("click", async () => {
       const val = parseFloat(document.getElementById("adminBalanceInput").value);
-      if (!isNaN(val) && val >= 0) {
-        await setOwnBalance(val);
-        showNotice("Баланс обновлен!");
-      }
+      if (!isNaN(val) && val >= 0) { await setOwnBalance(val); showNotice("Баланс обновлен!"); }
     });
-    document.getElementById("adminAdd10").addEventListener("click", async () => {
-      await setOwnBalance(balance + 10);
-      showNotice("+10 GRAM начислено!");
-    });
-    document.getElementById("adminReset").addEventListener("click", async () => {
-      await setOwnBalance(0);
-      showNotice("Баланс обнулен.");
-    });
+    document.getElementById("adminAdd10").addEventListener("click", async () => { await setOwnBalance(balance + 10); showNotice("+10 GRAM начислено!"); });
+    document.getElementById("adminReset").addEventListener("click", async () => { await setOwnBalance(0); showNotice("Баланс обнулен."); });
 
     async function loadUsersList() {
       const listEl = document.getElementById("userList");
@@ -1001,8 +1654,8 @@
           item.className = "user-item" + (u.banned ? " banned" : "");
           item.innerHTML = `
             <div class="user-top">
-              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🖥Lv.${u.serverLevel || 1}</span>
-              <span style="color:#58a6ff;">${Number(u.balance).toFixed(5)} GRAM</span>
+              <span>${u.username} (${u.userId}) • 👥${u.refCount || 0} • 🚀Lv.${u.serverLevel || 1}</span>
+              <span style="color:#6ce0ff;">${Number(u.balance).toFixed(5)}</span>
             </div>
             <div class="user-actions">
               <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}">✏️ Изменить</button>
@@ -1044,13 +1697,7 @@
       const newSrv = parseInt(document.getElementById("editUserServerInput").value);
       if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
 
-      await apiCall({
-        action: "admin_update",
-        password: ADMIN_PASSWORD,
-        targetId: editingUserId,
-        newBalance: newBal,
-        serverLevel: newSrv
-      });
+      await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: editingUserId, newBalance: newBal, serverLevel: newSrv });
 
       if (editingUserId === tgUser.id) {
         balance = newBal;
@@ -1059,7 +1706,6 @@
         updateBalanceUI();
         updateServerUI();
       }
-
       document.getElementById("editUserModal").classList.remove("open");
       showNotice("Данные игрока обновлены!");
       loadUsersList();
@@ -1069,7 +1715,9 @@
     updateBalanceUI();
     updateServerUI();
     syncWithServer();
+    loadDuels();
     setInterval(syncWithServer, 15000);
+    setInterval(loadDuels, 20000);
 
     addLog("[SYS] Подключение к TON Mainnet Giver...", "log-sys");
     addLog("[SYS] Синхронизация аккаунта... OK", "log-sys");
@@ -1081,7 +1729,7 @@
       const addr = generateFakeAddress();
       const shortAddr = `${addr.slice(0, 8)}...${addr.slice(-6)}`;
       const fakeHash = (srv.hashMin + Math.random() * (srv.hashMax - srv.hashMin)).toFixed(1);
-      hashrateEl.textContent = `⚡ ${fakeHash} MH/s • ${srv.name}`;
+      hashValueEl.textContent = fakeHash;
 
       if (scanCount >= targetHit) {
         const reward = randomReward();
