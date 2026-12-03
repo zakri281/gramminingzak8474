@@ -441,6 +441,15 @@
     }
     .mini-btn.ban { background: rgba(235, 55, 55, 0.8); }
     .mini-btn.unban { background: rgba(40, 180, 90, 0.8); }
+    .leaderboard-item {
+      display:flex; align-items:center; gap:10px; padding:12px;
+      background:rgba(0,10,28,0.72); border:1px solid rgba(255,255,255,0.14);
+      border-radius:13px;
+    }
+    .leaderboard-place { width:30px; flex-shrink:0; font-size:15px; font-weight:900; text-align:center; color:#8edfff; }
+    .leaderboard-name { min-width:0; flex:1; font-size:13px; font-weight:800; overflow-wrap:anywhere; }
+    .leaderboard-level { display:block; margin-top:3px; font-size:10px; color:rgba(255,255,255,0.55); font-weight:600; }
+    .leaderboard-balance { flex-shrink:0; color:#6ce0ff; font-size:13px; font-weight:900; font-variant-numeric:tabular-nums; }
 
     #banScreen {
       display: none; position: fixed; inset: 0;
@@ -540,6 +549,31 @@
     </div>
 
     <div class="more-grid">
+      <div class="more-item" id="menuLeaderboard">
+        <div class="more-icon-wrap ic-server">🏆</div>
+        <div class="more-text">
+          <div class="more-title">Глобальный рейтинг</div>
+          <div class="more-sub">Топ игроков GRAM Cloud Miner</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuProfile">
+        <div class="more-icon-wrap ic-transfer">👤</div>
+        <div class="more-text">
+          <div class="more-title">Мой профиль</div>
+          <div class="more-sub">Статистика и достижения аккаунта</div>
+        </div>
+      </div>
+
+      <div class="more-item" id="menuSeason">
+        <span class="lock-badge show" id="lockSeason">🔒</span>
+        <div class="more-icon-wrap ic-promo">🎉</div>
+        <div class="more-text">
+          <div class="more-title">Сезонные события</div>
+          <div class="more-sub" id="seasonMenuSub">Откроется 4 декабря в 19:00 МСК</div>
+        </div>
+      </div>
+
       <div class="more-item featured" id="menuDuels">
         <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
         <div class="more-icon-wrap ic-duel">⚔️</div>
@@ -616,6 +650,71 @@
           <div class="more-sub">На TON-кошелёк</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА: ГЛОБАЛЬНЫЙ РЕЙТИНГ -->
+  <div class="tab-page" id="pageLeaderboard">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromLeaderboard">← Ещё</button>
+      <div class="section-title">🏆 Рейтинг игроков</div>
+      <button class="back-btn" id="refreshLeaderboardBtn">🔄</button>
+    </div>
+    <div class="modal-hint" style="margin-bottom:12px;">Топ игроков по балансу GRAM. Игроки, скрывшие профиль, в рейтинге не отображаются.</div>
+    <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="modal-hint">Нажмите обновить, чтобы загрузить рейтинг.</div>
+    </div>
+  </div>
+
+  <!-- ПРОФИЛЬ ИГРОКА -->
+  <div class="tab-page" id="pageProfile">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromProfile">← Ещё</button>
+      <div class="section-title">👤 Мой профиль</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="glass-card" style="align-items:center; text-align:center; padding:22px 14px; margin-bottom:12px;">
+      <div style="width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#26a8ff,#574dff);font-size:30px;box-shadow:0 0 24px rgba(0,150,255,.35);">👤</div>
+      <div id="profileUsername" style="font-size:20px;font-weight:900;">Игрок</div>
+      <div id="profileId" class="modal-hint">Telegram ID: —</div>
+      <div id="profileBalance" style="font-size:24px;font-weight:900;color:#6ce0ff;">0.000000000 GRAM</div>
+    </div>
+    <div class="glass-card">
+      <div class="server-head"><span>🏆 Уровень сервера</span><span id="profileServer">Newbie</span></div>
+      <div class="server-head"><span>🤖 Робот-майнер</span><span id="profileRobot">Не приобретён</span></div>
+      <div class="server-head"><span>👥 Приглашено друзей</span><span id="profileRefs">0</span></div>
+      <div class="server-head"><span>📊 Место в рейтинге</span><span id="profileRank">Загрузка...</span></div>
+    </div>
+    <div class="modal-hint" style="margin-top:10px;">Данные профиля обновляются из текущего аккаунта GRAMine.</div>
+    <button class="ctrl-btn" id="refreshProfileBtn" style="margin-top:10px;">🔄 Обновить профиль</button>
+  </div>
+
+  <!-- СЕЗОННЫЕ СОБЫТИЯ -->
+  <div class="tab-page" id="pageSeason">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromSeason">← Ещё</button>
+      <div class="section-title">🎉 Сезонные события</div>
+      <div style="width:68px;"></div>
+    </div>
+    <div class="glass-card" style="text-align:center; padding:24px 16px;">
+      <div style="font-size:42px;">🏁</div>
+      <div style="font-size:21px;font-weight:900;">Сезон GRAMine</div>
+      <div id="seasonStatus" style="font-size:14px;font-weight:800;color:#6ce0ff;">Подготовка к открытию</div>
+      <div id="seasonCountdown" class="modal-hint">Старт: 4 декабря 2026 года, 19:00 по Москве</div>
+    </div>
+    <div class="glass-card" style="margin-top:12px;">
+      <div style="font-weight:800;">🎯 Сезонные задания</div>
+      <div style="font-weight:800;margin-top:4px;">⛏ Кликер-разминка</div>
+      <div class="modal-hint">Сделай 150 нажатий по монете на главной странице и получи награду.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+        <span id="seasonClickTaskProgress">0 / 150 кликов</span>
+        <span style="color:#6ce0ff;">+0.005 GRAM</span>
+      </div>
+      <div style="height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;">
+        <div id="seasonClickTaskBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#1ea8ff,#4ce88a);transition:width .2s;"></div>
+      </div>
+      <button class="ctrl-btn primary" id="claimSeasonClickTaskBtn" disabled style="opacity:.55;">Выполни 150 кликов</button>
+      <div id="seasonClickTaskHint" class="modal-hint">Прогресс засчитывается при нажатии на большую монету на главной.</div>
     </div>
   </div>
 
@@ -879,6 +978,11 @@
         <option value="false">❌ Нет</option>
         <option value="true">🤖 Да (Активен)</option>
       </select>
+      <div class="modal-hint">Отображение в глобальном рейтинге:</div>
+      <select id="editUserHideRankInput">
+        <option value="false">👁 Показывать игрока</option>
+        <option value="true">🙈 Скрыть игрока из рейтинга</option>
+      </select>
       <div class="controls">
         <button class="ctrl-btn" id="closeEditUser">Отмена</button>
         <button class="ctrl-btn primary" id="saveEditUser">Сохранить</button>
@@ -898,6 +1002,9 @@
     const SERVERS_TAB_OPEN = false;
     const STAKING_OPEN = false;
     const ROBOT_MINER_OPEN = false;
+
+    // Сезон стартует 4 декабря 2026 года в 19:00 по Москве (UTC+3).
+    const SEASON_START_AT = Date.UTC(2026, 11, 4, 16, 0, 0);
 
     const ROBOT_PRICE = 5.0;
     const MIN_WITHDRAW = 1;
@@ -979,10 +1086,41 @@
     const duelBannerInfo = document.getElementById("duelBannerInfo");
     const duelBannerTimer = document.getElementById("duelBannerTimer");
 
+    function isAdminUser() { return ADMIN_IDS.includes(String(tgUser.id)); }
+
+    function isSeasonOpen() { return isAdminUser() || Date.now() >= SEASON_START_AT; }
+
+    function updateSeasonAvailability() {
+      const unlocked = isSeasonOpen();
+      const lock = document.getElementById("lockSeason");
+      const subtitle = document.getElementById("seasonMenuSub");
+      if (lock) lock.classList.toggle("show", !unlocked);
+      if (subtitle) subtitle.textContent = unlocked ? "События и награды сезона" : "Откроется 4 декабря в 19:00 МСК";
+      const status = document.getElementById("seasonStatus");
+      const countdown = document.getElementById("seasonCountdown");
+      if (status && countdown) {
+        if (unlocked) {
+          status.textContent = "СЕЗОН ОТКРЫТ";
+          status.style.color = "#4ce88a";
+          countdown.textContent = "Добро пожаловать в сезон GRAMine!";
+        } else {
+          const left = Math.max(0, SEASON_START_AT - Date.now());
+          const days = Math.floor(left / 86400000);
+          const hours = Math.floor((left % 86400000) / 3600000);
+          const mins = Math.floor((left % 3600000) / 60000);
+          const secs = Math.floor((left % 60000) / 1000);
+          countdown.textContent = `Старт через: ${days} дн. ${hours} ч. ${mins} мин. ${secs} сек. • 4 декабря, 19:00 МСК`;
+        }
+      }
+      return unlocked;
+    }
+
     function updateMenuLocks() {
-      document.getElementById("lockServers").classList.toggle("show", !SERVERS_TAB_OPEN);
-      document.getElementById("lockRobot").classList.toggle("show", !ROBOT_MINER_OPEN);
-      document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN);
+      const admin = isAdminUser();
+      document.getElementById("lockServers").classList.toggle("show", !SERVERS_TAB_OPEN && !admin);
+      document.getElementById("lockRobot").classList.toggle("show", !ROBOT_MINER_OPEN && !admin);
+      document.getElementById("lockStaking").classList.toggle("show", !STAKING_OPEN && !admin);
+      updateSeasonAvailability();
     }
 
     function updateDuelBadges(count) {
@@ -1125,6 +1263,9 @@
     const pages = {
       main: document.getElementById("pageMain"),
       more: document.getElementById("pageMore"),
+      leaderboard: document.getElementById("pageLeaderboard"),
+      profile: document.getElementById("pageProfile"),
+      season: document.getElementById("pageSeason"),
       duels: document.getElementById("pageDuels"),
       transfer: document.getElementById("pageTransfer"),
       servers: document.getElementById("pageServers"),
@@ -1150,6 +1291,109 @@
     document.getElementById("navMain").addEventListener("click", () => openPage("main"));
     document.getElementById("navMore").addEventListener("click", () => { updateMenuLocks(); openPage("more"); });
     document.getElementById("backFromMore").addEventListener("click", () => openPage("main"));
+    document.getElementById("backFromLeaderboard").addEventListener("click", () => openPage("more"));
+    document.getElementById("menuLeaderboard").addEventListener("click", () => {
+      openPage("leaderboard");
+      loadLeaderboard();
+    });
+    document.getElementById("refreshLeaderboardBtn").addEventListener("click", loadLeaderboard);
+
+    document.getElementById("backFromProfile").addEventListener("click", () => openPage("more"));
+    document.getElementById("menuProfile").addEventListener("click", () => {
+      openPage("profile");
+      loadProfile();
+    });
+    document.getElementById("refreshProfileBtn").addEventListener("click", loadProfile);
+
+    document.getElementById("backFromSeason").addEventListener("click", () => openPage("more"));
+    document.getElementById("menuSeason").addEventListener("click", () => {
+      if (!updateSeasonAvailability()) {
+        return showNotice("🔒 Сезонные события откроются 4 декабря в 19:00 по Москве.");
+      }
+      openPage("season");
+    });
+
+    async function loadProfile() {
+      document.getElementById("profileUsername").textContent = tgUser.username || "Игрок";
+      document.getElementById("profileId").textContent = "Telegram ID: " + tgUser.id;
+      document.getElementById("profileBalance").textContent = balance.toFixed(9) + " GRAM";
+      document.getElementById("profileServer").textContent = getCurrentServer().name + " (Lv." + serverLevel + ")";
+      document.getElementById("profileRobot").textContent = hasRobot ? "Приобретён" : "Не приобретён";
+      document.getElementById("profileRefs").textContent = String(refCount);
+      const rankEl = document.getElementById("profileRank");
+      rankEl.textContent = "Загрузка...";
+      try {
+        const data = await apiCall({ action: "leaderboard" });
+        if (!data.ok || !Array.isArray(data.users)) { rankEl.textContent = "Недоступно"; return; }
+        // Публичный рейтинг не раскрывает Telegram ID, место ищем по отображаемому имени.
+        const byName = data.users.findIndex(u => String(u.username || "").toLowerCase() === String(tgUser.username || "").toLowerCase());
+        rankEl.textContent = byName >= 0 ? "#" + (byName + 1) : "Вне топ-100 / скрыт";
+      } catch (e) { rankEl.textContent = "Недоступно"; }
+    }
+    // === СЕЗОННОЕ ЗАДАНИЕ: 150 КЛИКОВ ===
+    const SEASON_CLICK_TASK_ID = "season_150_clicks_v1";
+    const SEASON_CLICK_TASK_TARGET = 150;
+    const SEASON_CLICK_TASK_REWARD = 0.005;
+    const SEASON_CLICK_TASK_STORAGE = "gramine_season_150_clicks_v1_" + String(tgUser.id);
+    let seasonClickTaskClicks = Math.max(0, Math.min(SEASON_CLICK_TASK_TARGET, parseInt(localStorage.getItem(SEASON_CLICK_TASK_STORAGE) || "0", 10) || 0));
+    let seasonClickTaskClaimed = false;
+
+    function renderSeasonClickTask() {
+      const progress = document.getElementById("seasonClickTaskProgress");
+      const bar = document.getElementById("seasonClickTaskBar");
+      const btn = document.getElementById("claimSeasonClickTaskBtn");
+      const hint = document.getElementById("seasonClickTaskHint");
+      if (!progress || !bar || !btn || !hint) return;
+      progress.textContent = seasonClickTaskClaimed ? "150 / 150 кликов" : `${seasonClickTaskClicks} / ${SEASON_CLICK_TASK_TARGET} кликов`;
+      bar.style.width = (seasonClickTaskClaimed ? 100 : Math.min(100, seasonClickTaskClicks / SEASON_CLICK_TASK_TARGET * 100)) + "%";
+      btn.disabled = seasonClickTaskClaimed || seasonClickTaskClicks < SEASON_CLICK_TASK_TARGET;
+      btn.style.opacity = btn.disabled ? ".55" : "1";
+      btn.textContent = seasonClickTaskClaimed ? "✅ Награда получена" : (seasonClickTaskClicks >= SEASON_CLICK_TASK_TARGET ? "🎁 Забрать 0.005 GRAM" : "Выполни 150 кликов");
+      hint.textContent = seasonClickTaskClaimed ? "Задание выполнено. Награда уже начислена на баланс." : "Прогресс засчитывается при нажатии на большую монету на главной.";
+    }
+
+    async function loadSeasonClickTaskStatus() {
+      renderSeasonClickTask();
+      try {
+        const res = await apiCall({ action: "season_task_status", userId: tgUser.id, taskId: SEASON_CLICK_TASK_ID });
+        if (res && res.ok && res.claimed) {
+          seasonClickTaskClaimed = true;
+          seasonClickTaskClicks = SEASON_CLICK_TASK_TARGET;
+          localStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(SEASON_CLICK_TASK_TARGET));
+          renderSeasonClickTask();
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("claimSeasonClickTaskBtn").addEventListener("click", async () => {
+      if (seasonClickTaskClaimed || seasonClickTaskClicks < SEASON_CLICK_TASK_TARGET) return;
+      const btn = document.getElementById("claimSeasonClickTaskBtn");
+      btn.disabled = true;
+      btn.textContent = "Начисление...";
+      const earnedToSend = pendingEarned;
+      pendingEarned = 0;
+      try {
+        const res = await apiCall({ action: "season_task_claim", userId: tgUser.id, taskId: SEASON_CLICK_TASK_ID, clicks: seasonClickTaskClicks, earned: earnedToSend });
+        if (!res || !res.ok) {
+          pendingEarned += earnedToSend;
+          showNotice("Не удалось получить награду: " + ((res && res.error) || "ошибка сервера"));
+          renderSeasonClickTask();
+          return;
+        }
+        balance = (parseFloat(res.balance) || 0) + pendingEarned;
+        seasonClickTaskClaimed = true;
+        updateBalanceUI();
+        renderSeasonClickTask();
+        showNotice("🎉 Задание выполнено! Начислено 0.005 GRAM.");
+      } catch (e) {
+        pendingEarned += earnedToSend;
+        showNotice("Ошибка сети. Попробуй забрать награду ещё раз.");
+        renderSeasonClickTask();
+      }
+    });
+    renderSeasonClickTask();
+    loadSeasonClickTaskStatus();
+
     document.getElementById("backFromDuels").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromTransfer").addEventListener("click", () => openPage("more"));
     document.getElementById("backFromServers").addEventListener("click", () => openPage("more"));
@@ -1206,6 +1450,46 @@
       withdrawModal.classList.add("open");
       loadWithdrawHistory();
     });
+
+    // === ГЛОБАЛЬНЫЙ РЕЙТИНГ ===
+    async function loadLeaderboard() {
+      const listEl = document.getElementById("leaderboardList");
+      listEl.innerHTML = '<div class="modal-hint">Загружаем рейтинг...</div>';
+      try {
+        const data = await apiCall({ action: "leaderboard" });
+        if (!data.ok) {
+          listEl.innerHTML = '<div class="modal-hint">Не удалось загрузить рейтинг.</div>';
+          return;
+        }
+        if (!data.users || !data.users.length) {
+          listEl.innerHTML = '<div class="modal-hint">Пока нет игроков в рейтинге.</div>';
+          return;
+        }
+        listEl.innerHTML = "";
+        data.users.forEach((u, index) => {
+          const item = document.createElement("div");
+          item.className = "leaderboard-item";
+          const place = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "#" + (index + 1);
+          const name = document.createElement("div");
+          name.className = "leaderboard-name";
+          name.textContent = u.username || "Игрок";
+          const level = document.createElement("span");
+          level.className = "leaderboard-level";
+          level.textContent = "Сервер Lv." + (u.serverLevel || 1);
+          name.appendChild(level);
+          const balanceText = document.createElement("div");
+          balanceText.className = "leaderboard-balance";
+          balanceText.textContent = Number(u.balance || 0).toFixed(3) + " GRAM";
+          const placeEl = document.createElement("div");
+          placeEl.className = "leaderboard-place";
+          placeEl.textContent = place;
+          item.append(placeEl, name, balanceText);
+          listEl.appendChild(item);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки рейтинга. Проверьте соединение.</div>';
+      }
+    }
 
     // === ПРОМОКОДЫ ===
     const promoModal = document.getElementById("promoModal");
@@ -1298,7 +1582,7 @@
 
         listEl.querySelectorAll("[data-share-chk]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} GRAM в GRAMine!`);
+            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} GRAM в GRAM Cloud Miner!`);
             const url = encodeURIComponent(btn.dataset.shareChk);
             const tgShare = `https://t.me/share/url?url=${url}&text=${txt}`;
             if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
@@ -1805,6 +2089,13 @@
         }
       }
 
+      // Считаем клики для сезонного задания (однократная награда).
+      if (!seasonClickTaskClaimed && seasonClickTaskClicks < SEASON_CLICK_TASK_TARGET) {
+        seasonClickTaskClicks++;
+        localStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(seasonClickTaskClicks));
+        renderSeasonClickTask();
+      }
+
       // 3D-наклон в сторону точки нажатия
       const rect = mineBtn.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -1999,7 +2290,7 @@
               <span style="color:#6ce0ff;">${Number(u.balance).toFixed(5)}</span>
             </div>
             <div class="user-actions">
-              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}" data-robot="${u.hasRobot ? 'true' : 'false'}">✏️ Изменить</button>
+              <button class="mini-btn" data-edit="${u.userId}" data-name="${u.username}" data-bal="${u.balance}" data-srv="${u.serverLevel || 1}" data-robot="${u.hasRobot ? 'true' : 'false'}" data-hide-rank="${u.hideFromLeaderboard ? 'true' : 'false'}">✏️ Изменить${u.hideFromLeaderboard ? ' • 🙈 скрыт' : ''}</button>
               <button class="mini-btn ${u.banned ? 'unban' : 'ban'}" data-ban="${u.userId}" data-state="${u.banned}">
                 ${u.banned ? '✅ Разбан' : '🚫 Бан'}
               </button>
@@ -2015,6 +2306,7 @@
             document.getElementById("editUserBalanceInput").value = btn.dataset.bal;
             document.getElementById("editUserServerInput").value = btn.dataset.srv;
             document.getElementById("editUserRobotInput").value = btn.dataset.robot;
+            document.getElementById("editUserHideRankInput").value = btn.dataset.hideRank || "false";
             document.getElementById("editUserModal").classList.add("open");
           });
         });
@@ -2038,6 +2330,7 @@
       const newBal = parseFloat(document.getElementById("editUserBalanceInput").value);
       const newSrv = parseInt(document.getElementById("editUserServerInput").value);
       const newRobot = document.getElementById("editUserRobotInput").value === "true";
+      const hideFromLeaderboard = document.getElementById("editUserHideRankInput").value === "true";
       if (isNaN(newBal) || newBal < 0) return showNotice("Введите корректный баланс.");
 
       await apiCall({
@@ -2046,7 +2339,8 @@
         targetId: editingUserId,
         newBalance: newBal,
         serverLevel: newSrv,
-        hasRobot: newRobot
+        hasRobot: newRobot,
+        hideFromLeaderboard: hideFromLeaderboard
       });
 
       if (editingUserId === tgUser.id) {
@@ -2061,6 +2355,16 @@
 
     // Старт
     updateMenuLocks();
+    updateSeasonAvailability();
+    let seasonAutoOpenPending = !isAdminUser() && Date.now() < SEASON_START_AT;
+    setInterval(() => {
+      updateSeasonAvailability();
+      if (seasonAutoOpenPending && Date.now() >= SEASON_START_AT) {
+        seasonAutoOpenPending = false;
+        openPage("season");
+        showNotice("🎉 Сезонные события GRAMine открыты!");
+      }
+    }, 1000);
     updateBalanceUI();
     updateServerUI();
     syncWithServer().then(() => {
