@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GRAM Cloud Miner</title>
+  <title>GRAMine</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -1298,7 +1298,7 @@
 
         listEl.querySelectorAll("[data-share-chk]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} GRAM в GRAM Cloud Miner!`);
+            const txt = encodeURIComponent(`🧾 Забирай чек на ${btn.dataset.amt} GRAM в GRAMine!`);
             const url = encodeURIComponent(btn.dataset.shareChk);
             const tgShare = `https://t.me/share/url?url=${url}&text=${txt}`;
             if (tg?.openTelegramLink) tg.openTelegramLink(tgShare);
