@@ -458,12 +458,27 @@
       text-align: center; padding: 24px; gap: 12px;
     }
     #banScreen.open { display: flex; }
+    #maintenanceScreen {
+      display:none; position:fixed; inset:0; z-index:100000;
+      background:radial-gradient(circle at 50% 35%, #142746 0%, #050b17 58%, #02050d 100%);
+      color:#fff; align-items:center; justify-content:center; flex-direction:column;
+      text-align:center; padding:28px; gap:14px;
+    }
+    #maintenanceScreen.open { display:flex; }
+    #maintenanceScreen .maintenance-icon { font-size:54px; }
+    #maintenanceScreen h1 { margin:0; font-size:25px; font-weight:900; }
+    #maintenanceScreen p { max-width:330px; margin:0; color:rgba(255,255,255,.72); line-height:1.55; font-size:14px; }
   </style>
 </head>
 <body>
   <div id="banScreen">
     <h2 style="color:#ff4d4f;">🚫 Доступ ограничен</h2>
     <p id="banReason" style="color:rgba(255,255,255,0.7); font-size:14px;">Ваш аккаунт заблокирован администратором.</p>
+  </div>
+  <div id="maintenanceScreen" role="alert" aria-live="polite">
+    <div class="maintenance-icon">🛠️</div>
+    <h1>Технические работы</h1>
+    <p>GRAMine временно недоступен. Мы проводим обновление и скоро вернёмся. Пожалуйста, зайдите немного позже.</p>
   </div>
 
   <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
@@ -1202,13 +1217,20 @@
       else alert(text);
     }
 
+    function showMaintenanceScreen() {
+      document.getElementById("maintenanceScreen")?.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
     async function apiCall(payload) {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      const result = await res.json();
+      if (result?.maintenance) showMaintenanceScreen();
+      return result;
     }
 
     function randomTarget() {
@@ -2558,6 +2580,11 @@
       showNotice("Данные игрока обновлены!");
       loadUsersList();
     });
+
+    // Проверяем серверный режим техработ до обычной синхронизации.
+    apiCall({ action: "maintenance_status" }).then(result => {
+      if (result?.maintenance) showMaintenanceScreen();
+    }).catch(() => {});
 
     // Старт
     updateMenuLocks();
