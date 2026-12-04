@@ -574,6 +574,14 @@
         </div>
       </div>
 
+      <div class="more-item" id="menuTournament">
+        <div class="more-icon-wrap ic-promo">🏆</div>
+        <div class="more-text">
+          <div class="more-title">Турниры GRAMine</div>
+          <div class="more-sub">Соревнования за приз 1 GRAM</div>
+        </div>
+      </div>
+
       <div class="more-item featured" id="menuDuels">
         <span class="notif-badge" id="duelsBadge" style="top:12px; right:36px;">0</span>
         <div class="more-icon-wrap ic-duel">⚔️</div>
@@ -715,6 +723,36 @@
       </div>
       <button class="ctrl-btn primary" id="claimSeasonClickTaskBtn" disabled style="opacity:.55;">Выполни 150 кликов</button>
       <div id="seasonClickTaskHint" class="modal-hint">Прогресс засчитывается при нажатии на большую монету на главной.</div>
+    </div>
+  </div>
+
+  <!-- ТУРНИРЫ GRAMine -->
+  <div class="tab-page" id="pageTournament">
+    <div class="sub-header">
+      <button class="back-btn" id="backFromTournament">← Ещё</button>
+      <div class="section-title">🏆 Турниры</div>
+      <button class="back-btn" id="refreshTournamentBtn">🔄</button>
+    </div>
+    <div class="glass-card" style="text-align:center; padding:20px 14px; margin-bottom:12px;">
+      <div style="font-size:38px;">🏆</div>
+      <div id="tournamentStatusTitle" style="font-size:19px;font-weight:900;">Турнир не запущен</div>
+      <div id="tournamentStatusText" class="modal-hint">Следующий турнир появится после объявления администратора.</div>
+      <div style="font-size:15px;font-weight:900;color:#6ce0ff;">Призовой фонд: 1 GRAM</div>
+      <div id="tournamentMeta" class="modal-hint">Запуск и завершение — вручную.</div>
+    </div>
+    <div class="glass-card" style="margin-bottom:12px;">
+      <div style="font-weight:800;">📊 Рейтинг текущего турнира</div>
+      <div id="tournamentMyPlace" class="modal-hint">Место: — • Очки: 0</div>
+      <div id="tournamentLeaderboard" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="modal-hint">Турнир пока не запущен.</div>
+      </div>
+    </div>
+    <div class="glass-card" id="tournamentAdminControls" style="display:none;">
+      <div style="font-weight:800;">🛠 Управление турниром</div>
+      <div class="modal-hint">Кнопки доступны только администратору. Победителю автоматически начисляется 1 GRAM на внутренний баланс.</div>
+      <button class="ctrl-btn primary" id="startTournamentBtn">🚀 Запустить турнир</button>
+      <button class="ctrl-btn danger" id="finishTournamentBtn">🏁 Завершить турнир</button>
+      <div id="tournamentAdminHint" class="modal-hint">Турниры запускаются вручную.</div>
     </div>
   </div>
 
@@ -905,9 +943,14 @@
   <div class="modal-bg" id="withdrawModal">
     <div class="modal">
       <h3>💸 Вывод GRAM</h3>
-      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 1 GRAM</div>
-      <input type="text" id="walletInput" placeholder="TON-кошелек (UQ... или EQ...)" />
-      <input type="number" id="amountInput" step="0.01" placeholder="Сумма вывода (GRAM)" />
+      <div class="modal-hint" id="withdrawHint">Минимальный вывод: 1 GRAM. 1 GRAM = 1 TON.</div>
+      <select id="withdrawMethod" class="field-input">
+        <option value="cryptobot">⚡ Автоматически через CryptoBot (на Telegram ID)</option>
+        <option value="manual">👤 Вручную администратором (на TON-кошелёк)</option>
+      </select>
+      <div class="modal-hint" id="withdrawMethodHint">Для CryptoBot пользователь должен хотя бы раз запустить @CryptoBot. Минимум перевода зависит от курса и лимитов Crypto Pay.</div>
+      <input type="text" id="walletInput" placeholder="TON-кошелек (UQ... или EQ...)" style="display:none;" />
+      <input type="number" id="amountInput" step="0.000001" min="1" placeholder="Сумма вывода (GRAM)" />
       <div class="controls">
         <button class="ctrl-btn" id="closeWithdraw">Отмена</button>
         <button class="ctrl-btn primary" id="sendWithdraw">Отправить</button>
@@ -940,6 +983,7 @@
       <div class="controls">
         <button class="ctrl-btn primary" id="tabSelf">Мой баланс</button>
         <button class="ctrl-btn" id="tabUsers">👥 Игроки</button>
+        <button class="ctrl-btn" id="tabWithdrawals">💸 Выплаты</button>
       </div>
 
       <div id="adminSelfSection" style="display:flex; flex-direction:column; gap:8px;">
@@ -954,6 +998,12 @@
         <div class="user-list" id="userList">
           <div class="modal-hint">Нажмите «Обновить список»...</div>
         </div>
+      </div>
+
+      <div id="adminWithdrawalsSection" style="display:none; flex-direction:column; gap:8px;">
+        <div class="modal-hint">CryptoBot переводит автоматически. Для ручных заявок отправьте GRAM отдельно и укажите хеш/подтверждение. Заявки со статусом uncertain нельзя выплачивать повторно до сверки.</div>
+        <button class="ctrl-btn" id="refreshWithdrawalsBtn">🔄 Обновить заявки</button>
+        <div class="user-list" id="adminWithdrawalsList"><div class="modal-hint">Нажмите «Обновить заявки»...</div></div>
       </div>
 
       <button class="ctrl-btn" id="closeAdmin">Закрыть</button>
@@ -996,7 +1046,7 @@
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec";
     const BOT_USERNAME = "gramine9484bot";
-    const ADMIN_PASSWORD = "23546";
+    let ADMIN_PASSWORD = "";
 
     // Поменяй false на true, чтобы открыть вкладки для всех игроков:
     const SERVERS_TAB_OPEN = false;
@@ -1266,6 +1316,7 @@
       leaderboard: document.getElementById("pageLeaderboard"),
       profile: document.getElementById("pageProfile"),
       season: document.getElementById("pageSeason"),
+      tournament: document.getElementById("pageTournament"),
       duels: document.getElementById("pageDuels"),
       transfer: document.getElementById("pageTransfer"),
       servers: document.getElementById("pageServers"),
@@ -1312,6 +1363,95 @@
       }
       openPage("season");
     });
+
+    document.getElementById("backFromTournament").addEventListener("click", () => openPage("more"));
+    document.getElementById("menuTournament").addEventListener("click", () => {
+      openPage("tournament");
+      document.getElementById("tournamentAdminControls").style.display = isAdminUser() ? "flex" : "none";
+      loadTournament();
+    });
+    document.getElementById("refreshTournamentBtn").addEventListener("click", loadTournament);
+
+    function formatTournamentDate(value) {
+      if (!value) return "—";
+      const d = new Date(Number(value));
+      return isNaN(d.getTime()) ? "—" : d.toLocaleString("ru-RU");
+    }
+
+    async function loadTournament() {
+      const titleEl = document.getElementById("tournamentStatusTitle");
+      const textEl = document.getElementById("tournamentStatusText");
+      const metaEl = document.getElementById("tournamentMeta");
+      const listEl = document.getElementById("tournamentLeaderboard");
+      const myEl = document.getElementById("tournamentMyPlace");
+      const adminHint = document.getElementById("tournamentAdminHint");
+      listEl.innerHTML = '<div class="modal-hint">Загрузка рейтинга...</div>';
+      try {
+        const res = await apiCall({ action: "tournament_status", userId: tgUser.id });
+        if (!res.ok) throw new Error(res.error || "Ошибка загрузки");
+        const t = res.tournament;
+        if (!t) {
+          titleEl.textContent = "Турнир не запущен";
+          textEl.textContent = "Следующий турнир появится после объявления администратора.";
+          metaEl.textContent = "Запуск и завершение — вручную.";
+          myEl.textContent = "Место: — • Очки: 0";
+          listEl.innerHTML = '<div class="modal-hint">Пока нет активного турнира. Загляни позже!</div>';
+          document.getElementById("finishTournamentBtn").disabled = true;
+          document.getElementById("startTournamentBtn").disabled = false;
+          if (adminHint) adminHint.textContent = "Можно создать новый турнир.";
+          return;
+        }
+        const active = t.status === "active";
+        titleEl.textContent = active ? "🔥 Турнир идёт!" : "🏁 Последний турнир завершён";
+        textEl.textContent = active ? (t.title || "Турнир GRAMine") : (t.winnerName ? "Победитель: " + t.winnerName : "Победитель не определён");
+        metaEl.textContent = "Старт: " + formatTournamentDate(t.startedAt) + (active ? " • Идёт сейчас" : " • Завершён: " + formatTournamentDate(t.endedAt));
+        document.getElementById("finishTournamentBtn").disabled = !active;
+        document.getElementById("startTournamentBtn").disabled = active;
+        if (adminHint) adminHint.textContent = active ? "Турнир активен. Заверши его, когда решишь." : "Последний турнир завершён. Можно запустить следующий.";
+        const scores = Array.isArray(res.leaderboard) ? res.leaderboard : [];
+        const mine = scores.findIndex(x => String(x.userId) === String(tgUser.id));
+        const myScore = mine >= 0 ? scores[mine].points : 0;
+        myEl.textContent = "Место: " + (mine >= 0 ? "#" + (mine + 1) : "—") + " • Очки: " + Number(myScore).toFixed(6);
+        if (!scores.length) {
+          listEl.innerHTML = '<div class="modal-hint">Пока нет набранных очков.</div>';
+        } else {
+          listEl.innerHTML = "";
+          scores.forEach((u, i) => {
+            const item = document.createElement("div");
+            item.className = "leaderboard-item";
+            const place = document.createElement("div"); place.className = "leaderboard-place"; place.textContent = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+            const name = document.createElement("div"); name.className = "leaderboard-name"; name.textContent = u.username || "Игрок";
+            const points = document.createElement("div"); points.className = "leaderboard-balance"; points.textContent = Number(u.points || 0).toFixed(6) + " очк.";
+            item.append(place, name, points); listEl.appendChild(item);
+          });
+        }
+      } catch (e) {
+        listEl.innerHTML = '<div class="modal-hint">Не удалось загрузить турнир. Проверь подключение.</div>';
+        if (adminHint) adminHint.textContent = String(e.message || e);
+      }
+    }
+
+    async function manageTournament(command) {
+      if (!isAdminUser()) return showNotice("Нет доступа.");
+      const btn = document.getElementById(command === "start" ? "startTournamentBtn" : "finishTournamentBtn");
+      btn.disabled = true;
+      try {
+        const res = await apiCall({
+          action: "tournament_manage", command: command,
+          password: ADMIN_PASSWORD,
+          initData: tg?.initData || ""
+        });
+        if (!res.ok) throw new Error(res.error || "Операция не выполнена");
+        showNotice(command === "start" ? "🏆 Турнир запущен!" : (res.winnerName ? "🏁 Турнир завершён. Победитель: " + res.winnerName + (res.prizeCredited ? " — начислено 1 GRAM!" : "") : "🏁 Турнир завершён без победителя."));
+        await loadTournament();
+      } catch (e) {
+        showNotice("Ошибка: " + (e.message || e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    document.getElementById("startTournamentBtn").addEventListener("click", () => manageTournament("start"));
+    document.getElementById("finishTournamentBtn").addEventListener("click", () => manageTournament("finish"));
 
     async function loadProfile() {
       document.getElementById("profileUsername").textContent = tgUser.username || "Игрок";
@@ -1484,6 +1624,13 @@
           placeEl.className = "leaderboard-place";
           placeEl.textContent = place;
           item.append(placeEl, name, balanceText);
+          if (w.txHash) {
+            const tx = document.createElement("a");
+            tx.href = `https://tonviewer.com/transaction/${encodeURIComponent(w.txHash)}`;
+            tx.target = "_blank"; tx.rel = "noopener noreferrer";
+            tx.textContent = "Открыть транзакцию"; tx.style.cssText = "display:block;margin-top:6px;color:#6ce0ff;font-size:11px;";
+            item.appendChild(tx);
+          }
           listEl.appendChild(item);
         });
       } catch (e) {
@@ -2059,7 +2206,7 @@
           const targetLvl = parseInt(btn.dataset.adminSrv);
           serverLevel = targetLvl; updateServerUI(); renderServers();
           if (SCRIPT_URL.startsWith("http")) {
-            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, serverLevel: targetLvl });
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, initData: tg?.initData || "", targetId: tgUser.id, serverLevel: targetLvl });
           }
           addLog(`[SYS] Админ-режим: сервер Lv.${targetLvl}`, "log-sys");
           showNotice(`Админ-режим: сервер Lv.${targetLvl} активирован!`);
@@ -2154,64 +2301,68 @@
     const withdrawModal = document.getElementById("withdrawModal");
     document.getElementById("closeWithdraw").addEventListener("click", () => withdrawModal.classList.remove("open"));
 
+    const withdrawMethodEl = document.getElementById("withdrawMethod");
+    const walletInputEl = document.getElementById("walletInput");
+    const withdrawMethodHint = document.getElementById("withdrawMethodHint");
+    function updateWithdrawMethodUI() {
+      const manual = withdrawMethodEl.value === "manual";
+      walletInputEl.style.display = manual ? "block" : "none";
+      withdrawMethodHint.textContent = manual
+        ? "Администратор отправит выплату вручную на указанный TON-адрес."
+        : "Автовыплата на ваш Telegram ID через CryptoBot. Сначала запустите @CryptoBot; лимит Crypto Pay — примерно от $1.";
+    }
+    withdrawMethodEl.addEventListener("change", updateWithdrawMethodUI);
+    updateWithdrawMethodUI();
+
     async function loadWithdrawHistory() {
       const listEl = document.getElementById("withdrawHistoryList");
-      if (!SCRIPT_URL.startsWith("http")) {
-        listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL.</div>';
-        return;
-      }
+      if (!SCRIPT_URL.startsWith("http")) { listEl.innerHTML = '<div class="modal-hint">Настройте SCRIPT_URL.</div>'; return; }
       listEl.innerHTML = '<div class="modal-hint">Загрузка заявок...</div>';
       try {
         const res = await apiCall({ action: "withdraw_list", userId: tgUser.id });
-        if (!res.ok || !res.withdrawals.length) {
-          listEl.innerHTML = '<div class="modal-hint">Заявок пока нет.</div>';
-          return;
-        }
+        if (!res.ok || !res.withdrawals.length) { listEl.innerHTML = '<div class="modal-hint">Заявок пока нет.</div>'; return; }
         listEl.innerHTML = "";
         res.withdrawals.forEach(w => {
           let stText = "⏳ В обработке", stColor = "#ffd166";
-          if (w.status === "paid" || w.status === "выплачено" || w.status === "done") {
-            stText = "✅ Выплачено"; stColor = "#4ce88a";
-          } else if (w.status === "rejected" || w.status === "отклонено") {
-            stText = "❌ Отклонено"; stColor = "#ff6b6b";
-          }
-          const shortW = w.wallet.length > 14 ? `${w.wallet.slice(0, 6)}...${w.wallet.slice(-6)}` : w.wallet;
-          const item = document.createElement("div");
-          item.className = "user-item";
-          item.innerHTML = `
-            <div class="user-top">
-              <span>${w.amount} GRAM (${w.date})</span>
-              <span style="color:${stColor};">${stText}</span>
-            </div>
-            <div style="opacity:0.65; font-size:11px;">Кошелёк: ${shortW}</div>
-          `;
+          if (w.status === "paid" || w.status === "done") { stText = "✅ Выплачено"; stColor = "#4ce88a"; }
+          else if (w.status === "rejected") { stText = "❌ Отклонено"; stColor = "#ff6b6b"; }
+          else if (w.status === "uncertain") { stText = "⚠️ Проверка перевода"; stColor = "#ff9b72"; }
+          const item = document.createElement("div"); item.className = "user-item";
+          const methodLabel = w.method === "cryptobot" ? "CryptoBot → Telegram ID" : "Ручная → TON-кошелёк";
+          const dest = w.method === "cryptobot" ? ("ID " + w.recipient) : w.recipient;
+          const top = document.createElement("div"); top.className = "user-top";
+          const amount = document.createElement("span"); amount.textContent = `${w.amount} GRAM (${w.date})`;
+          const status = document.createElement("span"); status.textContent = stText; status.style.color = stColor;
+          top.append(amount, status); item.appendChild(top);
+          const meta = document.createElement("div"); meta.className = "modal-hint"; meta.textContent = methodLabel + " • " + dest; item.appendChild(meta);
+          if (w.transferId) { const id = document.createElement("div"); id.className = "modal-hint"; id.textContent = "CryptoBot transfer: " + w.transferId; item.appendChild(id); }
           listEl.appendChild(item);
         });
-      } catch (e) {
-        listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки.</div>';
-      }
+      } catch (e) { listEl.innerHTML = '<div class="modal-hint">Ошибка загрузки.</div>'; }
     }
 
     document.getElementById("sendWithdraw").addEventListener("click", async () => {
-      const wallet = document.getElementById("walletInput").value.trim();
+      const method = withdrawMethodEl.value;
+      const wallet = walletInputEl.value.trim();
       const amount = parseFloat(document.getElementById("amountInput").value);
-      if (!wallet || wallet.length < 20) return showNotice("Введите корректный TON-кошелек.");
+      if (method === "manual" && !/^(UQ|EQ)[A-Za-z0-9_-]{46,60}$/.test(wallet)) return showNotice("Введите корректный TON-кошелёк.");
       if (isNaN(amount) || amount < MIN_WITHDRAW) return showNotice(`Минимальный вывод: ${MIN_WITHDRAW} GRAM.`);
       if (amount > balance) return showNotice("Недостаточно GRAM на балансе.");
+      const btn = document.getElementById("sendWithdraw"); btn.disabled = true; btn.textContent = "Оформление...";
       try {
-        const res = await apiCall({ action: "withdraw", userId: tgUser.id, username: tgUser.username, wallet, amount: amount.toFixed(6) });
+        const res = await apiCall({ action: "withdraw", userId: tgUser.id, username: tgUser.username, method, wallet, amount: amount.toFixed(6) });
         if (res.ok) {
-          balance = (parseFloat(res.balance) || 0) + pendingEarned;
-          updateBalanceUI();
-          document.getElementById("amountInput").value = "";
-          showNotice(`Заявка на ${amount} GRAM отправлена!`);
+          balance = (parseFloat(res.balance) || 0) + pendingEarned; updateBalanceUI();
+          document.getElementById("amountInput").value = ""; walletInputEl.value = "";
+          showNotice(res.status === "paid" ? `✅ Автовыплата ${amount} GRAM выполнена через CryptoBot!` : (res.message || `Заявка на ${amount} GRAM отправлена.`));
           loadWithdrawHistory();
         } else {
-          showNotice("Ошибка сервера: " + (res.error || "попробуйте позже"));
+          if (res.balance !== undefined) { balance = (parseFloat(res.balance) || 0) + pendingEarned; updateBalanceUI(); }
+          showNotice("Ошибка: " + (res.error || "попробуйте позже"));
+          loadWithdrawHistory();
         }
-      } catch (e) {
-        showNotice("Ошибка отправки. Проверьте интернет.");
-      }
+      } catch (e) { showNotice("Нет ответа сервера. Проверьте историю заявок перед повтором."); }
+      finally { btn.disabled = false; btn.textContent = "Отправить"; }
     });
 
     // === СКРЫТАЯ АДМИН-ПАНЕЛЬ (7 быстрых тапов по синей монетке у баланса, строго ADMIN_IDS) ===
@@ -2234,32 +2385,86 @@
     });
 
     document.getElementById("closePass").addEventListener("click", () => passwordModal.classList.remove("open"));
-    document.getElementById("submitPass").addEventListener("click", () => {
-      if (adminPassInput.value === ADMIN_PASSWORD) {
-        passwordModal.classList.remove("open");
-        adminModal.classList.add("open");
-      } else { showNotice("Неверный пароль."); }
+    document.getElementById("submitPass").addEventListener("click", async () => {
+      const candidate = adminPassInput.value;
+      try {
+        const auth = await apiCall({ action: "admin_auth", password: candidate, initData: tg?.initData || "" });
+        if (auth.ok) {
+          ADMIN_PASSWORD = candidate;
+          passwordModal.classList.remove("open");
+          adminModal.classList.add("open");
+        } else { showNotice(auth.error || "Нет доступа администратора."); }
+      } catch (e) { showNotice("Не удалось проверить доступ администратора."); }
     });
 
     const tabSelf = document.getElementById("tabSelf");
     const tabUsers = document.getElementById("tabUsers");
+    const tabWithdrawals = document.getElementById("tabWithdrawals");
     const selfSec = document.getElementById("adminSelfSection");
     const usersSec = document.getElementById("adminUsersSection");
+    const withdrawalsSec = document.getElementById("adminWithdrawalsSection");
+    function selectAdminTab(active) {
+      [tabSelf, tabUsers, tabWithdrawals].forEach(t => t.classList.toggle("primary", t === active));
+      selfSec.style.display = active === tabSelf ? "flex" : "none";
+      usersSec.style.display = active === tabUsers ? "flex" : "none";
+      withdrawalsSec.style.display = active === tabWithdrawals ? "flex" : "none";
+    }
+    tabSelf.addEventListener("click", () => selectAdminTab(tabSelf));
+    tabUsers.addEventListener("click", () => { selectAdminTab(tabUsers); loadUsersList(); });
+    tabWithdrawals.addEventListener("click", () => { selectAdminTab(tabWithdrawals); loadAdminWithdrawals(); });
 
-    tabSelf.addEventListener("click", () => {
-      tabSelf.classList.add("primary"); tabUsers.classList.remove("primary");
-      selfSec.style.display = "flex"; usersSec.style.display = "none";
-    });
-    tabUsers.addEventListener("click", () => {
-      tabUsers.classList.add("primary"); tabSelf.classList.remove("primary");
-      selfSec.style.display = "none"; usersSec.style.display = "flex";
-      loadUsersList();
-    });
+    async function loadAdminWithdrawals() {
+      const listEl = document.getElementById("adminWithdrawalsList");
+      listEl.textContent = "Загрузка заявок...";
+      try {
+        const res = await apiCall({ action: "admin_withdraw_list", password: ADMIN_PASSWORD, initData: tg?.initData || "" });
+        if (!res.ok) { listEl.textContent = "Ошибка: " + (res.error || "не удалось загрузить"); return; }
+        listEl.innerHTML = "";
+        if (!res.withdrawals.length) { listEl.textContent = "Заявок пока нет."; return; }
+        res.withdrawals.forEach(w => {
+          const item = document.createElement("div"); item.className = "user-item";
+          const top = document.createElement("div"); top.className = "user-top";
+          const title = document.createElement("span"); title.textContent = `${w.amount} GRAM • ${w.username} (${w.userId})`;
+          const status = document.createElement("span"); status.textContent = w.status;
+          status.style.color = w.status === "paid" ? "#4ce88a" : (w.status === "pending" ? "#ffd166" : "#ff9b72");
+          top.append(title, status); item.appendChild(top);
+          const meta = document.createElement("div"); meta.style.cssText = "font-size:11px;opacity:.7;overflow-wrap:anywhere;margin-top:5px;";
+          meta.textContent = `${w.date} • ${w.method === "cryptobot" ? "CryptoBot → ID " + w.recipient : "Ручная → " + w.wallet} • ID: ${w.requestId}`; item.appendChild(meta);
+          if (w.txHash) {
+            const ref = document.createElement("div"); ref.style.cssText = "font-size:11px;opacity:.75;overflow-wrap:anywhere;margin-top:5px;"; ref.textContent = "Подтверждение: " + w.txHash; item.appendChild(ref);
+          }
+          if (w.transferId) {
+            const tid = document.createElement("div"); tid.style.cssText = "font-size:11px;opacity:.75;margin-top:4px;"; tid.textContent = "CryptoBot transfer ID: " + w.transferId; item.appendChild(tid);
+          }
+          if (w.note) {
+            const note = document.createElement("div"); note.style.cssText = "font-size:11px;color:#ffbd75;margin-top:4px;"; note.textContent = "Примечание: " + w.note; item.appendChild(note);
+          }
+          if (w.status === "pending" && w.requestId && w.method !== "cryptobot") {
+            const approve = document.createElement("button"); approve.className = "mini-btn"; approve.textContent = "✅ Отметить ручную выплату";
+            approve.addEventListener("click", async () => {
+              if (!confirm(`Ты уже отправил ${w.amount} GRAM ${w.method === "cryptobot" ? "пользователю в CryptoBot" : "на указанный TON-кошелёк"}? Только после фактической отправки нажимай OK.`)) return;
+              const reference = prompt("Укажи хеш транзакции или внутренний номер подтверждения:");
+              if (!reference || !reference.trim()) return;
+              approve.disabled = true; approve.textContent = "Сохранение...";
+              try {
+                const result = await apiCall({ action: "admin_withdraw_manual_paid", password: ADMIN_PASSWORD, requestId: w.requestId, reference: reference.trim(), initData: tg?.initData || "" });
+                if (result.ok) showNotice("Заявка отмечена как выплаченная.");
+                else showNotice(result.error || "Не удалось обновить заявку");
+              } catch (err) { showNotice("Нет ответа сервера. Проверь статус заявки."); }
+              await loadAdminWithdrawals();
+            });
+            item.appendChild(approve);
+          }
+          listEl.appendChild(item);
+        });
+      } catch (e) { listEl.textContent = "Ошибка загрузки заявок. Проверьте подключение."; }
+    }
+    document.getElementById("refreshWithdrawalsBtn").addEventListener("click", loadAdminWithdrawals);
 
     async function setOwnBalance(newBal) {
       balance = newBal; pendingEarned = 0; updateBalanceUI();
       if (SCRIPT_URL.startsWith("http")) {
-        await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId: tgUser.id, newBalance: newBal });
+        await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, initData: tg?.initData || "", targetId: tgUser.id, newBalance: newBal });
       }
     }
 
@@ -2275,7 +2480,7 @@
       const listEl = document.getElementById("userList");
       listEl.innerHTML = '<div class="modal-hint">Загрузка игроков...</div>';
       try {
-        const data = await apiCall({ action: "admin_list", password: ADMIN_PASSWORD });
+        const data = await apiCall({ action: "admin_list", password: ADMIN_PASSWORD, initData: tg?.initData || "" });
         if (!data.ok) { listEl.innerHTML = `<div class="modal-hint">Ошибка: ${data.error}</div>`; return; }
         if (!data.users.length) { listEl.innerHTML = '<div class="modal-hint">Пока нет игроков.</div>'; return; }
 
@@ -2315,7 +2520,7 @@
           btn.addEventListener("click", async () => {
             const targetId = btn.dataset.ban;
             const newBanned = btn.dataset.state !== "true";
-            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, targetId, banned: newBanned });
+            await apiCall({ action: "admin_update", password: ADMIN_PASSWORD, initData: tg?.initData || "", targetId, banned: newBanned });
             loadUsersList();
           });
         });
@@ -2336,6 +2541,7 @@
       await apiCall({
         action: "admin_update",
         password: ADMIN_PASSWORD,
+        initData: tg?.initData || "",
         targetId: editingUserId,
         newBalance: newBal,
         serverLevel: newSrv,
