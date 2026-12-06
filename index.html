@@ -999,6 +999,7 @@
         <button class="ctrl-btn primary" id="tabSelf">Мой баланс</button>
         <button class="ctrl-btn" id="tabUsers">👥 Игроки</button>
         <button class="ctrl-btn" id="tabWithdrawals">💸 Выплаты</button>
+        <button class="ctrl-btn" id="tabCryptoPay">💎 Пополнить Crypto Pay</button>
       </div>
 
       <div id="adminSelfSection" style="display:flex; flex-direction:column; gap:8px;">
@@ -1019,6 +1020,17 @@
         <div class="modal-hint">CryptoBot переводит автоматически. Для ручных заявок отправьте GRAM отдельно и укажите хеш/подтверждение. Заявки со статусом uncertain нельзя выплачивать повторно до сверки.</div>
         <button class="ctrl-btn" id="refreshWithdrawalsBtn">🔄 Обновить заявки</button>
         <div class="user-list" id="adminWithdrawalsList"><div class="modal-hint">Нажмите «Обновить заявки»...</div></div>
+      </div>
+
+      <div id="adminCryptoPaySection" style="display:none; flex-direction:column; gap:8px;">
+        <div class="modal-hint">Создание инвойсов доступно только после входа администратора. Счёт пополняет баланс приложения Crypto Pay, а не внутренний баланс GRAMine.</div>
+        <div class="user-item">
+          <div class="user-top"><span>Баланс приложения</span><strong id="adminCryptoPayBalance">Нажмите «Обновить»</strong></div>
+          <button class="ctrl-btn" id="refreshCryptoPayBalanceBtn">🔄 Обновить баланс TON</button>
+        </div>
+        <input type="number" id="cryptoPayInvoiceAmount" min="0.000001" step="0.000001" placeholder="Сумма пополнения в TON" />
+        <button class="ctrl-btn primary" id="createCryptoPayInvoiceBtn">➕ Создать инвойс пополнения</button>
+        <div id="cryptoPayInvoiceResult" class="user-list" style="display:none;"></div>
       </div>
 
       <button class="ctrl-btn" id="closeAdmin">Закрыть</button>
@@ -2422,18 +2434,65 @@
     const tabSelf = document.getElementById("tabSelf");
     const tabUsers = document.getElementById("tabUsers");
     const tabWithdrawals = document.getElementById("tabWithdrawals");
+    const tabCryptoPay = document.getElementById("tabCryptoPay");
     const selfSec = document.getElementById("adminSelfSection");
     const usersSec = document.getElementById("adminUsersSection");
     const withdrawalsSec = document.getElementById("adminWithdrawalsSection");
+    const cryptoPaySec = document.getElementById("adminCryptoPaySection");
     function selectAdminTab(active) {
-      [tabSelf, tabUsers, tabWithdrawals].forEach(t => t.classList.toggle("primary", t === active));
+      [tabSelf, tabUsers, tabWithdrawals, tabCryptoPay].forEach(t => t.classList.toggle("primary", t === active));
       selfSec.style.display = active === tabSelf ? "flex" : "none";
       usersSec.style.display = active === tabUsers ? "flex" : "none";
       withdrawalsSec.style.display = active === tabWithdrawals ? "flex" : "none";
+      cryptoPaySec.style.display = active === tabCryptoPay ? "flex" : "none";
     }
     tabSelf.addEventListener("click", () => selectAdminTab(tabSelf));
     tabUsers.addEventListener("click", () => { selectAdminTab(tabUsers); loadUsersList(); });
     tabWithdrawals.addEventListener("click", () => { selectAdminTab(tabWithdrawals); loadAdminWithdrawals(); });
+    tabCryptoPay.addEventListener("click", () => { selectAdminTab(tabCryptoPay); loadCryptoPayBalance(); });
+
+    async function loadCryptoPayBalance() {
+      const out = document.getElementById("adminCryptoPayBalance");
+      out.textContent = "Загрузка...";
+      try {
+        const res = await apiCall({ action: "admin_cryptopay_balance", password: ADMIN_PASSWORD, initData: tg?.initData || "" });
+        if (!res.ok) { out.textContent = "Ошибка"; showNotice(res.error || "Не удалось получить баланс Crypto Pay"); return; }
+        out.textContent = `${Number(res.tonBalance || 0).toFixed(6)} TON`;
+      } catch (e) { out.textContent = "Нет ответа"; showNotice("Не удалось связаться с Crypto Pay"); }
+    }
+    document.getElementById("refreshCryptoPayBalanceBtn").addEventListener("click", loadCryptoPayBalance);
+
+    document.getElementById("createCryptoPayInvoiceBtn").addEventListener("click", async () => {
+      const input = document.getElementById("cryptoPayInvoiceAmount");
+      const amount = Number(input.value);
+      const btn = document.getElementById("createCryptoPayInvoiceBtn");
+      if (!Number.isFinite(amount) || amount <= 0) return showNotice("Укажи сумму пополнения в TON.");
+      if (!confirm(`Создать инвойс Crypto Pay на ${amount} TON?`)) return;
+      btn.disabled = true; btn.textContent = "Создание инвойса...";
+      try {
+        const res = await apiCall({ action: "admin_cryptopay_create_invoice", amount: amount, password: ADMIN_PASSWORD, initData: tg?.initData || "" });
+        if (!res.ok) { showNotice(res.error || "Не удалось создать инвойс"); return; }
+        const box = document.getElementById("cryptoPayInvoiceResult");
+        box.style.display = "flex"; box.innerHTML = "";
+        const title = document.createElement("div"); title.className = "user-top"; title.textContent = `Инвойс #${res.invoiceId} • ${res.amount} TON • ${res.status}`; box.appendChild(title);
+        const link = document.createElement("a"); link.href = res.payUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.className = "ctrl-btn primary"; link.textContent = "💳 Открыть и оплатить инвойс"; box.appendChild(link);
+        const check = document.createElement("button"); check.className = "ctrl-btn"; check.textContent = "🔎 Проверить оплату";
+        check.addEventListener("click", async () => {
+          check.disabled = true; check.textContent = "Проверка...";
+          try {
+            const status = await apiCall({ action: "admin_cryptopay_invoice_status", invoiceId: res.invoiceId, password: ADMIN_PASSWORD, initData: tg?.initData || "" });
+            if (!status.ok) showNotice(status.error || "Не удалось проверить инвойс");
+            else { title.textContent = `Инвойс #${status.invoiceId} • ${status.amount} ${status.asset} • ${status.status}`; showNotice(status.status === "paid" ? "✅ Инвойс оплачен. Обнови баланс приложения." : `Статус инвойса: ${status.status}`); if (status.status === "paid") loadCryptoPayBalance(); }
+          } catch (e) { showNotice("Ошибка проверки инвойса"); }
+          finally { check.disabled = false; check.textContent = "🔎 Проверить оплату"; }
+        });
+        box.appendChild(check);
+        const note = document.createElement("div"); note.className = "modal-hint"; note.textContent = "Ссылка действует до истечения срока инвойса (1 час). После оплаты проверь статус и обнови баланс."; box.appendChild(note);
+        input.value = "";
+        showNotice("Инвойс создан. Открой ссылку и оплати его.");
+      } catch (e) { showNotice("Нет ответа сервера. Проверь список инвойсов Crypto Pay перед повторным созданием."); }
+      finally { btn.disabled = false; btn.textContent = "➕ Создать инвойс пополнения"; }
+    });
 
     async function loadAdminWithdrawals() {
       const listEl = document.getElementById("adminWithdrawalsList");
