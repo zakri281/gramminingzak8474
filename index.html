@@ -2424,7 +2424,7 @@
           let stText = "⏳ В обработке", stColor = "#ffd166";
           if (w.status === "paid" || w.status === "done") { stText = "✅ Выплачено"; stColor = "#4ce88a"; }
           else if (w.status === "rejected") { stText = "❌ Отклонено"; stColor = "#ff6b6b"; }
-          else if (w.status === "uncertain") { stText = "⚠️ Проверка перевода"; stColor = "#ff9b72"; }
+          else if (w.status === "uncertain" || w.status === "processing") { stText = "🔄 Автоматическая выплата"; stColor = "#ffd166"; }
           const item = document.createElement("div"); item.className = "user-item";
           const methodLabel = w.method === "cryptobot" ? "CryptoBot → Telegram ID" : "Ручная → TON-кошелёк";
           const dest = w.method === "cryptobot" ? ("ID " + w.recipient) : w.recipient;
@@ -2452,11 +2452,11 @@
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned; updateBalanceUI();
           document.getElementById("amountInput").value = ""; walletInputEl.value = "";
-          showNotice(res.status === "paid" ? `✅ Автовыплата ${amount} GRAM выполнена через CryptoBot!` : (res.message || `Заявка на ${amount} GRAM отправлена.`));
+          showNotice(res.status === "paid" ? `✅ Автовыплата ${amount} GRAM выполнена через CryptoBot!` : (res.message || `Заявка на ${amount} GRAM принята. Проверка выполняется автоматически; повторно отправлять её не нужно.`));
           loadWithdrawHistory();
         } else {
           if (res.balance !== undefined) { balance = (parseFloat(res.balance) || 0) + pendingEarned; updateBalanceUI(); }
-          showNotice("Ошибка: " + (res.error || "попробуйте позже"));
+          showNotice(res.status === "processing" ? (res.error || "Уже есть автовыплата в обработке. Новая заявка не создана.") : ("Ошибка: " + (res.error || "попробуйте позже")));
           loadWithdrawHistory();
         }
       } catch (e) { showNotice("Нет ответа сервера. Проверьте историю заявок перед повтором."); }
