@@ -1073,7 +1073,7 @@
     // ==========================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec";
     const BOT_USERNAME = "gramine9484bot";
-    let ADMIN_PASSWORD = "";
+    let ADMIN_PASSWORD = "23546";
 
     // Поменяй false на true, чтобы открыть вкладки для всех игроков:
     const SERVERS_TAB_OPEN = false;
@@ -2412,7 +2412,7 @@
       tapTimer = setTimeout(() => { adminTaps = 0; }, 1600);
       if (adminTaps >= 7) {
         adminTaps = 0;
-        adminPassInput.value = "";
+        adminPassInput.value = ADMIN_PASSWORD;
         passwordModal.classList.add("open");
         adminPassInput.focus();
       }
