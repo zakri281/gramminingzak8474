@@ -1068,10 +1068,65 @@
   </div>
 
   <script>
+    // Защищённый доступ к localStorage: некоторые WebView могут запрещать его.
+    // Если хранилище недоступно, приложение продолжит работу с временной памятью.
+    const safeStorage = (() => {
+      const memory = new Map();
+      let storage = null;
+      try {
+        const candidate = window.localStorage;
+        const probe = "__gramine_storage_probe__";
+        candidate.setItem(probe, "1");
+        candidate.removeItem(probe);
+        storage = candidate;
+      } catch (e) {
+        storage = null;
+      }
+      return {
+        getItem(key) {
+          try {
+            const value = storage ? storage.getItem(key) : null;
+            return value !== null && value !== undefined ? value : (memory.has(key) ? memory.get(key) : null);
+          } catch (e) { return memory.has(key) ? memory.get(key) : null; }
+        },
+        setItem(key, value) {
+          const text = String(value);
+          memory.set(key, text);
+          try { if (storage) storage.setItem(key, text); } catch (e) {}
+        },
+        removeItem(key) {
+          memory.delete(key);
+          try { if (storage) storage.removeItem(key); } catch (e) {}
+        }
+      };
+    })();
+
+    // Если при запуске всё же произойдёт JS-ошибка, покажем её на экране,
+    // а не оставим пользователя с молчащим интерфейсом.
+    function showRuntimeError(message) {
+      try {
+        let panel = document.getElementById("gramineRuntimeError");
+        if (!panel) {
+          panel = document.createElement("div");
+          panel.id = "gramineRuntimeError";
+          panel.style.cssText = "position:fixed;left:10px;right:10px;top:10px;z-index:200000;background:#581b25;color:#fff;border:1px solid #ff6978;border-radius:12px;padding:12px;font:13px/1.4 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;";
+          if (document.body) document.body.appendChild(panel);
+        }
+        panel.textContent = "Ошибка JavaScript GRAMine: " + String(message || "неизвестная ошибка");
+      } catch (e) {}
+    }
+    window.addEventListener("error", (event) => {
+      showRuntimeError(event && (event.message || (event.error && event.error.message)) || "ошибка выполнения скрипта");
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event && event.reason;
+      showRuntimeError(reason && reason.message ? reason.message : reason || "необработанная ошибка запроса");
+    });
+
     // ==========================================
     // НАСТРОЙКИ
     // ==========================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec;
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJgI6IHLJfkcuscIGtN8CbZxNmIGGI-MqKEDe3HqskHD1Myg2hHu1rFluUpESWZlr/exec";
     const BOT_USERNAME = "gramine9484bot";
     let ADMIN_PASSWORD = "23546";
 
@@ -1138,10 +1193,11 @@
       }
     }
 
-    let balance = parseFloat(localStorage.getItem("gram_balance") || "0");
-    let serverLevel = parseInt(localStorage.getItem("gram_server_level") || "1");
-    let hasRobot = localStorage.getItem("gram_has_robot") === "true";
+    let balance = parseFloat(safeStorage.getItem("gram_balance") || "0");
+    let serverLevel = parseInt(safeStorage.getItem("gram_server_level") || "1");
+    let hasRobot = safeStorage.getItem("gram_has_robot") === "true";
     let pendingEarned = 0;
+    let syncErrorLogged = false;
     let refCount = 0;
     let isMining = true;
     let scanCount = 0;
@@ -1221,7 +1277,7 @@
 
     function updateServerUI() {
       rankServerName.textContent = getCurrentServer().name;
-      localStorage.setItem("gram_server_level", String(serverLevel));
+      safeStorage.setItem("gram_server_level", String(serverLevel));
     }
 
     function showNotice(text) {
@@ -1274,7 +1330,7 @@
 
     function updateBalanceUI() {
       balanceEl.textContent = balance.toFixed(9);
-      localStorage.setItem("gram_balance", balance.toFixed(9));
+      safeStorage.setItem("gram_balance", balance.toFixed(9));
     }
 
     async function triggerAutoBan(reason) {
@@ -1319,7 +1375,7 @@
           }
           if (data.hasRobot !== undefined) {
             hasRobot = Boolean(data.hasRobot);
-            localStorage.setItem("gram_has_robot", String(hasRobot));
+            safeStorage.setItem("gram_has_robot", String(hasRobot));
           }
           if (data.offlineEarned && parseFloat(data.offlineEarned) > 0) {
             const off = parseFloat(data.offlineEarned);
@@ -1329,9 +1385,17 @@
           updateBalanceUI();
         } else {
           pendingEarned += toSend;
+          if (!syncErrorLogged) {
+            addLog("[SYNC] Сервер отклонил синхронизацию: " + String(data.error || "неизвестная ошибка"), "log-sys");
+            syncErrorLogged = true;
+          }
         }
       } catch (e) {
         pendingEarned += toSend;
+        if (!syncErrorLogged) {
+          addLog("[SYNC] Нет связи с сервером. Локальный баланс не подтверждён: " + String(e && e.message || e), "log-sys");
+          syncErrorLogged = true;
+        }
       }
     }
 
@@ -1509,7 +1573,7 @@
     const SEASON_CLICK_TASK_TARGET = 150;
     const SEASON_CLICK_TASK_REWARD = 0.005;
     const SEASON_CLICK_TASK_STORAGE = "gramine_season_150_clicks_v1_" + String(tgUser.id);
-    let seasonClickTaskClicks = Math.max(0, Math.min(SEASON_CLICK_TASK_TARGET, parseInt(localStorage.getItem(SEASON_CLICK_TASK_STORAGE) || "0", 10) || 0));
+    let seasonClickTaskClicks = Math.max(0, Math.min(SEASON_CLICK_TASK_TARGET, parseInt(safeStorage.getItem(SEASON_CLICK_TASK_STORAGE) || "0", 10) || 0));
     let seasonClickTaskClaimed = false;
 
     function renderSeasonClickTask() {
@@ -1533,7 +1597,7 @@
         if (res && res.ok && res.claimed) {
           seasonClickTaskClaimed = true;
           seasonClickTaskClicks = SEASON_CLICK_TASK_TARGET;
-          localStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(SEASON_CLICK_TASK_TARGET));
+          safeStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(SEASON_CLICK_TASK_TARGET));
           renderSeasonClickTask();
         }
       } catch (e) {}
@@ -1859,7 +1923,7 @@
         if (res.ok) {
           balance = (parseFloat(res.balance) || 0) + pendingEarned;
           hasRobot = true;
-          localStorage.setItem("gram_has_robot", "true");
+          safeStorage.setItem("gram_has_robot", "true");
           updateBalanceUI();
           renderRobotUI();
           showNotice("🤖 Робот-майнер активирован!");
@@ -2273,7 +2337,7 @@
       // Считаем клики для сезонного задания (однократная награда).
       if (!seasonClickTaskClaimed && seasonClickTaskClicks < SEASON_CLICK_TASK_TARGET) {
         seasonClickTaskClicks++;
-        localStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(seasonClickTaskClicks));
+        safeStorage.setItem(SEASON_CLICK_TASK_STORAGE, String(seasonClickTaskClicks));
         renderSeasonClickTask();
       }
 
@@ -2632,7 +2696,7 @@
 
       if (editingUserId === tgUser.id) {
         balance = newBal; pendingEarned = 0; serverLevel = newSrv; hasRobot = newRobot;
-        localStorage.setItem("gram_has_robot", String(hasRobot));
+        safeStorage.setItem("gram_has_robot", String(hasRobot));
         updateBalanceUI(); updateServerUI(); renderRobotUI();
       }
       document.getElementById("editUserModal").classList.remove("open");
